@@ -1,0 +1,2665 @@
+/* ============================================================================
+   BASTIFY VIOLET — Figma Glass Redesign (Zero-Lag 60FPS Edition)
+   Mapped to real Spotify Desktop 1.2.64+ / 1.3.x semantic classes + Encore tokens
+   Optimized: zero real-time backdrop-filter blur, zero fixed-image scroll repaints
+   ============================================================================ */
+
+/* ---------- 1. CORE TOKENS & ENCORE SYSTEM OVERRIDES ---------- */
+:root {
+  --bastify-line: rgba(255, 255, 255, 0.11);
+  --bastify-line-strong: rgba(255, 255, 255, 0.22);
+  --bastify-glass-hover: rgba(255, 255, 255, 0.08);
+  --bastify-glass-card: rgba(255, 255, 255, 0.055);
+  --bastify-glass-card-hover: rgba(255, 255, 255, 0.105);
+  --bastify-font: "SpotifyMixUI", -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+}
+
+html:not(.bastify-default-mode) {
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Override Spotify Encore tokens so no harsh #121212 or #1db954 green leaks through */
+html:not(.bastify-default-mode) .encore-dark-theme,
+html:not(.bastify-default-mode) .encore-dark-theme .encore-base-set,
+html:not(.bastify-default-mode) .encore-layout-themes {
+  --background-base: transparent !important;
+  --background-highlight: rgba(255, 255, 255, 0.08) !important;
+  --background-press: rgba(var(--spice-rgb-sidebar), 0.72) !important;
+  --background-elevated-base: rgba(var(--spice-rgb-card), 0.92) !important;
+  --background-elevated-highlight: rgba(var(--spice-rgb-highlight-elevated), 0.94) !important;
+  --background-elevated-press: rgba(var(--spice-rgb-sidebar), 0.92) !important;
+  --background-tinted-base: rgba(255, 255, 255, 0.07) !important;
+  --background-tinted-highlight: rgba(255, 255, 255, 0.13) !important;
+  --background-tinted-press: rgba(255, 255, 255, 0.19) !important;
+  --text-base: var(--spice-text) !important;
+  --text-subdued: var(--spice-subtext) !important;
+  --text-bright-accent: var(--spice-button-active) !important;
+  --text-positive: var(--spice-button-active) !important;
+  --essential-base: var(--spice-text) !important;
+  --essential-subdued: var(--spice-subtext) !important;
+  --essential-bright-accent: var(--spice-button-active) !important;
+  --essential-positive: var(--spice-button-active) !important;
+  --decorative-base: var(--spice-text) !important;
+  --decorative-subdued: var(--bastify-line) !important;
+}
+
+/* Replace hardcoded green hover/press in Encore bright-accent buttons (Play buttons, CTAs) */
+html:not(.bastify-default-mode) .encore-bright-accent-set {
+  --background-base: var(--spice-button) !important;
+  --background-highlight: var(--spice-button-active) !important;
+  --background-press: var(--spice-button) !important;
+  --background-elevated-base: var(--spice-button-active) !important;
+  --background-elevated-highlight: var(--spice-button-active) !important;
+  --background-elevated-press: var(--spice-button) !important;
+  --background-tinted-base: var(--spice-button) !important;
+  --background-tinted-highlight: var(--spice-button-active) !important;
+  --background-tinted-press: var(--spice-button) !important;
+  --text-base: #ffffff !important;
+  --text-subdued: #ffffff !important;
+  --essential-base: #ffffff !important;
+  --decorative-subdued: var(--spice-button) !important;
+}
+
+html:not(.bastify-default-mode) .encore-bright-accent-set > * {
+  --parents-essential-base: #ffffff !important;
+}
+
+/* ---------- 2. STATIC ZERO-LAG AMBIENT ATMOSPHERE & SEAMLESS SHELL ---------- */
+html:not(.bastify-default-mode) body {
+  background-color: var(--spice-sidebar) !important;
+  font-family: var(--bastify-font) !important;
+  letter-spacing: -0.012em;
+  color: var(--spice-text);
+}
+
+html:not(.bastify-default-mode) #main {
+  background: transparent !important;
+}
+
+/* Pure GPU-friendly static multi-layer gradient reproducing the blurred violet glow at 60fps */
+html:not(.bastify-default-mode) .Root__top-container {
+  --panel-gap: 0px !important;
+  gap: 0px !important;
+  padding: 0px !important;
+  background:
+    radial-gradient(
+      ellipse 88% 64% at 54% -12%,
+      rgba(var(--spice-rgb-main-elevated), 0.94) 0%,
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 62% 52% at 14% 96%,
+      rgba(var(--spice-rgb-main-elevated), 0.42) 0%,
+      transparent 66%
+    ),
+    radial-gradient(
+      ellipse 52% 44% at 92% 88%,
+      rgba(var(--spice-rgb-button), 0.14) 0%,
+      transparent 62%
+    ),
+    linear-gradient(
+      135deg,
+      var(--spice-main) 0%,
+      var(--spice-sidebar) 100%
+    ) !important;
+}
+
+/* Hide all scrollbars (native + Spotify OverlayScrollbars) like Figma — scroll tetap jalan normal */
+html:not(.bastify-default-mode) * {
+  scrollbar-width: none !important;
+}
+html:not(.bastify-default-mode) ::-webkit-scrollbar {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+html:not(.bastify-default-mode) .os-scrollbar,
+html:not(.bastify-default-mode) .os-scrollbar-vertical,
+html:not(.bastify-default-mode) .os-scrollbar-horizontal,
+html:not(.bastify-default-mode) .os-scrollbar-track,
+html:not(.bastify-default-mode) .os-scrollbar-handle {
+  display: none !important;
+  opacity: 0 !important;
+  width: 0 !important;
+  height: 0 !important;
+  pointer-events: none !important;
+}
+
+html:not(.bastify-default-mode) h1,
+html:not(.bastify-default-mode) h2,
+html:not(.bastify-default-mode) h3 {
+  letter-spacing: -0.03em;
+}
+
+/* ---------- 3. GLOBAL TOP NAVIGATION BAR — PURE FLOATING OVERLAY CAPSULES (CENTER + RIGHT) ---------- */
+html:not(.bastify-default-mode) .Root__globalNav {
+  position: fixed !important;
+  top: 10px !important;
+  left: 14px !important;
+  right: 14px !important;
+  z-index: 90 !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  height: 48px !important;
+  min-height: 48px !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+}
+
+/* Hide History Back/Forward buttons for a cleaner topbar */
+html:not(.bastify-default-mode) .main-globalNav-historyButtons,
+html:not(.bastify-default-mode) .main-topBar-historyButtons {
+  display: none !important;
+}
+
+/* Center Floating Capsule (Home + Search) */
+html:not(.bastify-default-mode) .main-globalNav-searchContainer {
+  pointer-events: auto !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.065) 0%, transparent 100%),
+    rgba(var(--spice-rgb-sidebar), 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: 999px !important;
+  height: 48px !important;
+  width: min(44vw, 460px) !important;
+  min-width: 280px !important;
+  max-width: 460px !important;
+  padding: 4px 6px 4px 4px !important;
+  align-items: center !important;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  -webkit-app-region: no-drag !important;
+}
+
+/* Home Button inside Center Capsule */
+html:not(.bastify-default-mode) .main-globalNav-navLink,
+html:not(.bastify-default-mode) .main-globalNav-link-icon {
+  margin-inline-start: 0 !important;
+  width: 38px !important;
+  height: 38px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: var(--spice-subtext) !important;
+  border-radius: 50% !important;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease !important;
+}
+html:not(.bastify-default-mode) .main-globalNav-navLink:hover,
+html:not(.bastify-default-mode) .main-globalNav-navLinkActive {
+  background: rgba(var(--spice-rgb-selected-row), 0.24) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  color: #ffffff !important;
+}
+
+/* Search Input inside Center Capsule (clean inner fit without harsh double border) */
+html:not(.bastify-default-mode) .main-globalNav-searchInputSection {
+  padding-inline: 6px 0 !important;
+}
+html:not(.bastify-default-mode) .main-globalNav-searchInputContainer form,
+html:not(.bastify-default-mode) .main-globalNav-searchInputContainer [role="search"],
+html:not(.bastify-default-mode) .main-globalNav-searchInputContainer input[type="search"],
+html:not(.bastify-default-mode) .main-globalNav-searchInputContainer input[data-testid="search-input"],
+html:not(.bastify-default-mode) .x-searchInput-searchInputInput {
+  border-radius: 999px !important;
+}
+
+html:not(.bastify-default-mode) .main-globalNav-searchInputContainer input[type="search"],
+html:not(.bastify-default-mode) .main-globalNav-searchInputContainer input[data-testid="search-input"],
+html:not(.bastify-default-mode) .main-globalNav-searchInputContainer form > div {
+  height: 38px !important;
+  min-height: 38px !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid transparent !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  transition: background-color 0.18s ease, border-color 0.18s ease !important;
+}
+html:not(.bastify-default-mode) .main-globalNav-searchInputContainer:hover input[type="search"],
+html:not(.bastify-default-mode) .main-globalNav-searchInputContainer:hover input[data-testid="search-input"] {
+  background: rgba(255, 255, 255, 0.09) !important;
+}
+html:not(.bastify-default-mode) .main-globalNav-searchInputContainer:focus-within input[type="search"],
+html:not(.bastify-default-mode) .main-globalNav-searchInputContainer:focus-within input[data-testid="search-input"] {
+  background: rgba(255, 255, 255, 0.12) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+html:not(.bastify-default-mode) .main-globalNav-searchInputContainer input::placeholder {
+  color: var(--spice-subtext) !important;
+}
+
+/* Remove Spotify's mismatched solid gradient strip behind Ctrl+L shortcut badge in Search Bar */
+html:not(.bastify-default-mode) .main-globalNav-searchInputTextWrapper .Ry65XiY6IIP6CUCAnuyd,
+html:not(.bastify-default-mode) .main-globalNav-searchInputKBDWrapper {
+  background: transparent !important;
+}
+html:not(.bastify-default-mode) .main-globalNav-searchInputTextWrapper kbd,
+html:not(.bastify-default-mode) .main-globalNav-searchInputTextWrapper .bK1jhx79Ww2g7Pmyzrbk,
+html:not(.bastify-default-mode) .main-globalNav-searchInputKBDWrapper kbd {
+  background: rgba(var(--spice-rgb-sidebar), 0.72) !important;
+  color: var(--spice-subtext) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  box-shadow: none !important;
+  border-radius: 6px !important;
+}
+
+/* Search Autocomplete & Recent Searches Dropdown (dark frosted glass matching top capsule) */
+html:not(.bastify-default-mode) .main-globalNav-searchInputContainer,
+html:not(.bastify-default-mode) .main-globalNav-searchInputSection {
+  overflow: visible !important;
+}
+html:not(.bastify-default-mode) .ATzSlFakPhgCcp6m2wgQ,
+html:not(.bastify-default-mode) .qGPO5O89umT0jc_uov5X > div,
+html:not(.bastify-default-mode) #recent-searches-dropdown,
+html:not(.bastify-default-mode) [data-testid="recent-searches-dropdown"] {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, transparent 100%),
+    rgba(var(--spice-rgb-sidebar), 0.96) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 20px !important;
+  margin-top: 8px !important;
+  padding: 10px !important;
+  box-shadow:
+    0 18px 44px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09) !important;
+  color: var(--spice-text) !important;
+}
+html:not(.bastify-default-mode) .ATzSlFakPhgCcp6m2wgQ .bK1jhx79Ww2g7Pmyzrbk,
+html:not(.bastify-default-mode) .qGPO5O89umT0jc_uov5X kbd {
+  background: rgba(255, 255, 255, 0.08) !important;
+  color: var(--spice-subtext) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: none !important;
+  border-radius: 6px !important;
+}
+html:not(.bastify-default-mode) .ATzSlFakPhgCcp6m2wgQ [role="option"],
+html:not(.bastify-default-mode) .ATzSlFakPhgCcp6m2wgQ li > div,
+html:not(.bastify-default-mode) .qGPO5O89umT0jc_uov5X [role="option"] {
+  border-radius: 12px !important;
+  transition: background-color 0.14s ease !important;
+}
+html:not(.bastify-default-mode) .ATzSlFakPhgCcp6m2wgQ [role="option"]:hover,
+html:not(.bastify-default-mode) .qGPO5O89umT0jc_uov5X [role="option"]:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+html:not(.bastify-default-mode) .ATzSlFakPhgCcp6m2wgQ [role="option"][aria-selected="true"],
+html:not(.bastify-default-mode) .qGPO5O89umT0jc_uov5X [role="option"][aria-selected="true"] {
+  background: rgba(var(--spice-rgb-selected-row), 0.18) !important;
+}
+html:not(.bastify-default-mode) .ATzSlFakPhgCcp6m2wgQ [role="option"] svg {
+  color: var(--spice-subtext) !important;
+}
+
+/* Profile Avatar (mathematically concentric 36px circle inside 48px capsule: 2px border + 2px gap + 28px avatar) */
+html:not(.bastify-default-mode) .main-userWidget-box {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  box-sizing: border-box !important;
+  background: rgba(var(--spice-rgb-sidebar), 0.5) !important;
+  border: 2px solid rgba(255, 255, 255, 0.34) !important;
+  border-radius: 50% !important;
+  padding: 2px !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-shrink: 0 !important;
+  transition: border-color 0.16s ease, transform 0.16s ease !important;
+}
+html:not(.bastify-default-mode) .main-userWidget-box:hover {
+  border-color: rgba(255, 255, 255, 0.78) !important;
+  transform: scale(1.04);
+}
+html:not(.bastify-default-mode) .main-userWidget-box > *,
+html:not(.bastify-default-mode) .main-userWidget-box figure,
+html:not(.bastify-default-mode) .main-userWidget-box figure > div {
+  width: 100% !important;
+  height: 100% !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  overflow: hidden !important;
+}
+html:not(.bastify-default-mode) .main-userWidget-box img {
+  width: 100% !important;
+  height: 100% !important;
+  display: block !important;
+  object-fit: cover !important;
+  object-position: center !important;
+  border-radius: 50% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+/* Hide Upgrade Upsell Button for Clean Figma Header */
+html:not(.bastify-default-mode) button[data-testid="upgrade-button"],
+html:not(.bastify-default-mode) .main-topBar-UpgradeButton {
+  display: none !important;
+}
+
+/* Always collapse internal 135px Windows caption-button spacer so the right capsule stays compact */
+html:not(.bastify-default-mode) .main-globalNav-contentRight > .jZZUhUAqjBxjeJnb4GIK,
+html:not(.bastify-default-mode) .main-globalNav-contentRight > div:empty:last-child {
+  display: none !important;
+  width: 0 !important;
+}
+
+/* Right Floating Capsule (Bell + Friends + Adjust + Profile — shifts left cleanly when F8 shows window controls) */
+html:not(.bastify-default-mode) .main-globalNav-contentRight {
+  pointer-events: auto !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.065) 0%, transparent 100%),
+    rgba(var(--spice-rgb-sidebar), 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: 999px !important;
+  height: 48px !important;
+  align-items: center !important;
+  gap: 4px !important;
+  padding: 0 5px 0 8px !important;
+  margin-inline-end: 0 !important;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  transition: margin-inline-end 0.22s ease !important;
+  -webkit-app-region: no-drag !important;
+}
+html:not(.bastify-default-mode).bastify-show-controls .main-globalNav-contentRight {
+  margin-inline-end: 138px !important;
+}
+html:not(.bastify-default-mode) .main-globalNav-contentRight > div {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+html:not(.bastify-default-mode) .main-globalNav-contentRight button:not(.main-userWidget-box),
+html:not(.bastify-default-mode) #bastify-topbar-palette-btn {
+  width: 34px !important;
+  height: 34px !important;
+  min-width: 34px !important;
+  min-height: 34px !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  border: none !important;
+  color: var(--spice-subtext) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  transition: background-color 0.16s ease, color 0.16s ease !important;
+}
+html:not(.bastify-default-mode) .main-globalNav-contentRight button:not(.main-userWidget-box):hover,
+html:not(.bastify-default-mode) #bastify-topbar-palette-btn:hover {
+  background: rgba(255, 255, 255, 0.11) !important;
+  color: #ffffff !important;
+  transform: none !important;
+}
+
+/* Private Session active indicator in Right Capsule — clean circular Eye-Off icon instead of clipped text */
+html:not(.bastify-default-mode) .main-globalNav-contentRight button[data-bastify-private-btn="1"] {
+  font-size: 0 !important;
+  line-height: 0 !important;
+  color: transparent !important;
+  background: rgba(var(--spice-rgb-button-active), 0.15) !important;
+  border: 1px solid rgba(var(--spice-rgb-button-active), 0.36) !important;
+  position: relative !important;
+  overflow: hidden !important;
+}
+html:not(.bastify-default-mode) .main-globalNav-contentRight button[data-bastify-private-btn="1"] > * {
+  display: none !important;
+}
+html:not(.bastify-default-mode) .main-globalNav-contentRight button[data-bastify-private-btn="1"]::before {
+  content: "" !important;
+  width: 17px !important;
+  height: 17px !important;
+  display: block !important;
+  background-color: var(--spice-button-active) !important;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49'/%3E%3Cpath d='M14.084 14.158a3 3 0 0 1-4.242-4.242'/%3E%3Cpath d='M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143'/%3E%3Cpath d='m2 2 20 20'/%3E%3C/svg%3E") !important;
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49'/%3E%3Cpath d='M14.084 14.158a3 3 0 0 1-4.242-4.242'/%3E%3Cpath d='M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143'/%3E%3Cpath d='m2 2 20 20'/%3E%3C/svg%3E") !important;
+  -webkit-mask-repeat: no-repeat !important;
+  mask-repeat: no-repeat !important;
+  -webkit-mask-position: center !important;
+  mask-position: center !important;
+  -webkit-mask-size: contain !important;
+  mask-size: contain !important;
+  transition: background-color 0.16s ease !important;
+}
+html:not(.bastify-default-mode) .main-globalNav-contentRight button[data-bastify-private-btn="1"]:hover {
+  background: rgba(var(--spice-rgb-button-active), 0.26) !important;
+  border-color: rgba(var(--spice-rgb-button-active), 0.56) !important;
+}
+html:not(.bastify-default-mode) .main-globalNav-contentRight button[data-bastify-private-btn="1"]:hover::before {
+  background-color: #ffffff !important;
+}
+
+/* ---------- 4. LEFT SIDEBAR — FLOATING ROUNDED CAPSULE (.Root__nav-bar) ---------- */
+html:not(.bastify-default-mode) .Root__nav-bar {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, transparent 100%),
+    rgba(var(--spice-rgb-sidebar), 0.84) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 24px !important;
+  margin: 70px 6px 102px 12px !important;
+  padding: 0 !important;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09) !important;
+  overflow: visible !important;
+}
+
+/* Clip inner library content to rounded capsule while keeping outer resize handle grabbable */
+html:not(.bastify-default-mode) .Root__nav-bar > nav,
+html:not(.bastify-default-mode) .Root__nav-bar .main-yourLibraryX-library {
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  border-radius: 23px !important;
+  overflow: hidden !important;
+}
+
+/* Mode 2 (Hide): Left Sidebar floats over full-width Main View as a unified dark-glass capsule
+   and auto-hides when minimized until the cursor hovers over the left edge */
+html:not(.bastify-default-mode).bastify-left-hide .Root__nav-bar {
+  position: relative !important;
+  z-index: 25 !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, transparent 100%),
+    rgba(var(--spice-rgb-sidebar), 0.9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  box-shadow:
+    0 16px 42px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  transition: opacity 0.22s ease, border-color 0.18s ease !important;
+}
+html:not(.bastify-default-mode).bastify-left-hide .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed) {
+  opacity: 0 !important;
+}
+html:not(.bastify-default-mode).bastify-left-hide:not(.bastify-non-home) .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed):hover,
+html:not(.bastify-default-mode).bastify-left-hide:not(.bastify-non-home) .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed):has(:focus-visible) {
+  opacity: 1 !important;
+  border-color: rgba(255, 255, 255, 0.26) !important;
+}
+
+/* ---------- 4B. HYBRID MODE FOR ALL NON-HOME PAGES WHEN LEFT SIDEBAR IS IN HIDE MODE (Home 100% untouched!) ---------- */
+/* Collapsed Left Sidebar becomes click-through on non-Home pages until cursor touches the 12px left-edge sensor */
+html:not(.bastify-default-mode).bastify-left-hide.bastify-non-home:not(.bastify-edge-reveal) .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+html:not(.bastify-default-mode).bastify-left-hide.bastify-non-home.bastify-edge-reveal .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed) {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  border-color: rgba(255, 255, 255, 0.26) !important;
+}
+
+/* Hybrid symmetrical centering (wider ~1520px content width, half the previous side margin, minimum 96px safe gutter) */
+html:not(.bastify-default-mode).bastify-left-hide.bastify-non-home .main-view-container__scroll-node-child {
+  padding-inline: clamp(96px, calc((100% - 1520px) / 2), 180px) !important;
+  box-sizing: border-box !important;
+}
+
+/* Thin 12px left-edge hover trigger strip (active ONLY on non-Home pages in Hide mode) */
+#bastify-left-edge-sensor {
+  display: none;
+}
+html:not(.bastify-default-mode).bastify-left-hide.bastify-non-home #bastify-left-edge-sensor {
+  display: block;
+  position: fixed;
+  left: 0;
+  top: 70px;
+  bottom: 102px;
+  width: 12px;
+  z-index: 26;
+  background: transparent;
+  pointer-events: auto;
+}
+html:fullscreen #bastify-left-edge-sensor,
+html:has(.Root__cinema-view) #bastify-left-edge-sensor {
+  display: none !important;
+}
+
+/* Rounded & glassy full-body surface ONLY for containers that wrap BOTH Action Bar + Tracklist/Grid
+   (Playlist / Daily Mix / Artist); standalone Action Bars on Liked Songs, Podcast/Show, Album, Episode & Profile stay 100% transparent! */
+html:not(.bastify-default-mode).bastify-non-home .fmJtSKRbaIwuGI4eOWBt:has(.main-trackList-trackList, [data-testid="playlist-tracklist"], [data-testid="track-list"], [role="grid"]),
+html:not(.bastify-default-mode).bastify-non-home .playlist-playlist-playlistContent:has(.main-trackList-trackList, [data-testid="playlist-tracklist"], [data-testid="track-list"], [role="grid"]),
+html:not(.bastify-default-mode).bastify-non-home .u9i__FHAyXJecXMPsrLQ:has(.main-trackList-trackList, [data-testid="track-list"], [role="grid"]),
+html:not(.bastify-default-mode).bastify-non-home .GECIboaMmkIqHDKwQ3vR:has(.main-trackList-trackList, [data-testid="track-list"], [role="grid"]),
+html:not(.bastify-default-mode).bastify-non-home .z0ow24AABLbFsQt7mYDF:has(.main-trackList-trackList, [data-testid="track-list"], [role="grid"]),
+html:not(.bastify-default-mode).bastify-non-home .ErNDIeqOIhQ9kGfrxqS_:has(.main-trackList-trackList, [data-testid="track-list"], [role="grid"]) {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, transparent 100%),
+    rgba(var(--spice-rgb-sidebar), 0.78) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 24px !important;
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09) !important;
+  padding-bottom: 24px !important;
+  margin-bottom: 16px !important;
+  overflow: hidden !important;
+}
+
+/* Guarantee zero stray background/card on standalone Action Bar rows (Liked Songs, Podcast, Album, Episode, Profile) */
+html:not(.bastify-default-mode) .main-actionBar-ActionBar,
+html:not(.bastify-default-mode) .main-actionBar-ActionBarRow,
+html:not(.bastify-default-mode) [data-testid="action-bar-row"],
+html:not(.bastify-default-mode) .playlist-playlist-playlistContent:not(:has([data-testid="playlist-tracklist"], [data-testid="track-list"], [role="grid"])) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Restore manual drag-to-resize bars for Left & Right Sidebars (since --panel-gap is 0px) */
+html:not(.bastify-default-mode) .LayoutResizer__resize-bar {
+  width: 10px !important;
+  z-index: 30 !important;
+  cursor: col-resize !important;
+}
+html:not(.bastify-default-mode) .LayoutResizer__inline-end {
+  inset-inline-end: -8px !important;
+}
+html:not(.bastify-default-mode) .LayoutResizer__inline-start {
+  inset-inline-start: -4px !important;
+  top: 70px !important;
+  height: calc(100% - 172px) !important;
+}
+html:not(.bastify-default-mode) .LayoutResizer__inline-end::after,
+html:not(.bastify-default-mode) .LayoutResizer__inline-start::after {
+  width: 2px !important;
+  height: calc(100% - 48px) !important;
+  border-radius: 999px !important;
+  background-color: rgba(255, 255, 255, 0.32) !important;
+}
+html:not(.bastify-default-mode) .LayoutResizer__resize-bar--resizing::after {
+  background-color: var(--spice-button-active) !important;
+}
+
+/* Unified, sleek Left Sidebar header action buttons ([+], [Pin], [⤢]) — harmonious borderless glass style */
+html:not(.bastify-default-mode) .main-yourLibraryX-headerContent > div:last-child:not(.main-yourLibraryX-collapseButton) {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 6px !important;
+}
+html:not(.bastify-default-mode) .main-yourLibraryX-headerContent > div:last-child:not(.main-yourLibraryX-collapseButton) button,
+html:not(.bastify-default-mode) #bastify-left-pin-btn {
+  height: 30px !important;
+  min-width: 30px !important;
+  min-height: 30px !important;
+  block-size: 30px !important;
+  min-block-size: 30px !important;
+  border-radius: 999px !important;
+  border: none !important;
+  background: rgba(255, 255, 255, 0.085) !important;
+  color: var(--spice-subtext) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer !important;
+  margin: 0 !important;
+  flex-shrink: 0 !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  transition: background-color 0.16s ease, color 0.16s ease, transform 0.15s ease !important;
+}
+html:not(.bastify-default-mode) #bastify-left-pin-btn,
+html:not(.bastify-default-mode) .main-yourLibraryX-headerContent > div:last-child:not(.main-yourLibraryX-collapseButton) button[data-encore-id="buttonTertiary"],
+html:not(.bastify-default-mode) .main-yourLibraryX-headerContent > div:last-child:not(.main-yourLibraryX-collapseButton) button:has(> span:only-child) {
+  width: 30px !important;
+  inline-size: 30px !important;
+  padding: 0 !important;
+}
+html:not(.bastify-default-mode) .main-yourLibraryX-headerContent > div:last-child:not(.main-yourLibraryX-collapseButton) button svg,
+html:not(.bastify-default-mode) #bastify-left-pin-btn svg {
+  width: 14px !important;
+  height: 14px !important;
+}
+html:not(.bastify-default-mode) .main-yourLibraryX-headerContent > div:last-child:not(.main-yourLibraryX-collapseButton) button:hover,
+html:not(.bastify-default-mode) #bastify-left-pin-btn:hover {
+  background: rgba(255, 255, 255, 0.17) !important;
+  color: #ffffff !important;
+  transform: scale(1.05) !important;
+}
+html:not(.bastify-default-mode) #bastify-left-pin-btn[data-pinned="true"] {
+  background: rgba(var(--spice-rgb-button), 0.24) !important;
+  color: var(--spice-button-active) !important;
+}
+html:not(.bastify-default-mode) #bastify-left-pin-btn[data-pinned="true"]:hover {
+  background: rgba(var(--spice-rgb-button), 0.36) !important;
+  color: #ffffff !important;
+}
+html.bastify-default-mode #bastify-left-pin-btn {
+  display: none !important;
+}
+
+/* Perfect symmetrical centering & compact sizing when Left Sidebar is collapsed */
+html:not(.bastify-default-mode) .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed) {
+  width: 76px !important;
+  min-width: 76px !important;
+}
+html:not(.bastify-default-mode) .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed) .main-yourLibraryX-header {
+  padding: 13px 0 8px !important;
+  align-items: center !important;
+}
+html:not(.bastify-default-mode) .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed) .main-yourLibraryX-headerContent,
+html:not(.bastify-default-mode) .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed) .main-yourLibraryX-headerIsCollapsed {
+  width: 100% !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 10px !important;
+}
+html:not(.bastify-default-mode) .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed) .main-yourLibraryX-collapseButton,
+html:not(.bastify-default-mode) .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed) .main-yourLibraryX-headerContent > * {
+  margin-inline: auto !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+html:not(.bastify-default-mode) .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed) .main-yourLibraryX-collapseButton svg {
+  width: 20px !important;
+  height: 20px !important;
+}
+html:not(.bastify-default-mode) .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed) .main-yourLibraryX-headerContent > div:last-child:not(.main-yourLibraryX-collapseButton) {
+  gap: 6px !important;
+  width: 58px !important;
+}
+html:not(.bastify-default-mode) .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed) .main-yourLibraryX-headerContent > div:last-child:not(.main-yourLibraryX-collapseButton) button,
+html:not(.bastify-default-mode) .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed) #bastify-left-pin-btn {
+  width: 26px !important;
+  height: 26px !important;
+  min-width: 26px !important;
+  min-height: 26px !important;
+  inline-size: 26px !important;
+  block-size: 26px !important;
+  min-block-size: 26px !important;
+  margin-inline: 0 !important;
+}
+html:not(.bastify-default-mode) .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed) .main-yourLibraryX-headerContent > div:last-child:not(.main-yourLibraryX-collapseButton) button svg,
+html:not(.bastify-default-mode) .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed) #bastify-left-pin-btn svg {
+  width: 12.5px !important;
+  height: 12.5px !important;
+}
+html:not(.bastify-default-mode) .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed) .main-yourLibraryX-collapseButton button {
+  padding-inline: 0 !important;
+  margin-inline: auto !important;
+  justify-content: center !important;
+}
+html:not(.bastify-default-mode) .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed) .main-yourLibraryX-libraryRootlist,
+html:not(.bastify-default-mode) .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed) .main-yourLibraryX-libraryRootlist [role="list"],
+html:not(.bastify-default-mode) .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed) .main-yourLibraryX-libraryRootlist [role="presentation"] {
+  padding-inline: 0 !important;
+  margin-inline: 0 !important;
+  width: 100% !important;
+}
+html:not(.bastify-default-mode) .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed) .main-yourLibraryX-listItem {
+  width: 100% !important;
+  padding-inline: 0 !important;
+  display: flex !important;
+  justify-content: center !important;
+  background: transparent !important;
+}
+html:not(.bastify-default-mode) .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed) .main-yourLibraryX-listItem:hover {
+  background: transparent !important;
+}
+html:not(.bastify-default-mode) .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed) .main-yourLibraryX-listItem > div {
+  width: 60px !important;
+  min-width: 60px !important;
+  margin-inline: auto !important;
+  border-radius: 14px !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  padding-inline: 0 !important;
+  gap: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+html:not(.bastify-default-mode) .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed) .main-yourLibraryX-listItem > div:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+html:not(.bastify-default-mode) .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed) .main-yourLibraryX-listItem > div > div {
+  width: auto !important;
+  padding-inline: 0 !important;
+  margin-inline: auto !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 0 !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+/* Kill Spotify Encore legacy-box ::after solid highlight rectangle behind thumbnails in Left Sidebar */
+html:not(.bastify-default-mode) .Root__nav-bar .main-yourLibraryX-listItem [class*="legacy-box"]::after,
+html:not(.bastify-default-mode) .Root__nav-bar .main-yourLibraryX-listItem [class*="box--interactive"]::after,
+html:not(.bastify-default-mode) .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed) .main-yourLibraryX-listItem > div::after,
+html:not(.bastify-default-mode) .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed) .main-yourLibraryX-listItem > div > div::after {
+  display: none !important;
+  background: transparent !important;
+}
+html:not(.bastify-default-mode) .Root__nav-bar:has(.main-yourLibraryX-headerIsCollapsed) .main-yourLibraryX-listItem .x-entityImage-imageContainer {
+  margin-inline: auto !important;
+  width: 48px !important;
+  height: 48px !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+html:not(.bastify-default-mode) .main-yourLibraryX-entryPoints,
+html:not(.bastify-default-mode) .main-yourLibraryX-library,
+html:not(.bastify-default-mode) .main-yourLibraryX-libraryContainer,
+html:not(.bastify-default-mode) .main-yourLibraryX-libraryRootlist,
+html:not(.bastify-default-mode) .main-yourLibraryX-header,
+html:not(.bastify-default-mode) .main-navBar-mainNav {
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Library Filter Pills */
+html:not(.bastify-default-mode) .main-yourLibraryX-filterArea button,
+html:not(.bastify-default-mode) .main-yourLibraryX-libraryFilter button {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  color: var(--spice-text) !important;
+  border-radius: 999px !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease !important;
+}
+html:not(.bastify-default-mode) .main-yourLibraryX-filterArea button:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+}
+html:not(.bastify-default-mode) .main-yourLibraryX-filterArea button[aria-checked="true"],
+html:not(.bastify-default-mode) .main-yourLibraryX-filterArea button[aria-pressed="true"] {
+  background: rgba(var(--spice-rgb-selected-row), 0.28) !important;
+  border-color: rgba(var(--spice-rgb-button-active), 0.6) !important;
+  color: #ffffff !important;
+}
+
+/* Library List Items (Figma 12px radius + left accent bar when active) */
+html:not(.bastify-default-mode) .main-yourLibraryX-listItem,
+html:not(.bastify-default-mode) .main-yourLibraryX-libraryItemContainer [role="listitem"] > div {
+  border-radius: 12px !important;
+  transition: background-color 0.14s ease !important;
+}
+
+html:not(.bastify-default-mode) .main-yourLibraryX-listItem:hover,
+html:not(.bastify-default-mode) .main-yourLibraryX-libraryItemContainer [role="listitem"] > div:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+}
+
+html:not(.bastify-default-mode) .main-yourLibraryX-listItem[aria-current="page"],
+html:not(.bastify-default-mode) .main-yourLibraryX-listItem:has([aria-current="page"]) {
+  background: rgba(var(--spice-rgb-selected-row), 0.23) !important;
+  box-shadow: inset 3px 0 0 var(--spice-button-active) !important;
+  border-radius: 12px !important;
+}
+
+/* Library Thumbnails — strip Spotify's colored/maroon backdrop box behind real cover/artist photos */
+html:not(.bastify-default-mode) .Root__nav-bar .x-entityImage-imageContainer,
+html:not(.bastify-default-mode) .Root__nav-bar .main-image-image:not(.main-avatar-image) {
+  border-radius: 10px !important;
+}
+html:not(.bastify-default-mode) .Root__nav-bar .x-entityImage-imageContainer:has(img),
+html:not(.bastify-default-mode) .Root__nav-bar .x-entityImage-imageContainer:has(img) > div {
+  background: transparent !important;
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* ---------- 5. MAIN VIEW (.Root__main-view — seamless full-width canvas extending behind floating Right Sidebar) ---------- */
+html:not(.bastify-default-mode) .Root__main-view {
+  grid-column: main-view-start / right-sidebar-end !important;
+  grid-row: main-view-start / main-view-end !important;
+  z-index: 1 !important;
+}
+html:not(.bastify-default-mode).bastify-left-hide .Root__main-view {
+  grid-column: left-sidebar-start / right-sidebar-end !important;
+}
+html:not(.bastify-default-mode) .Root__main-view,
+html:not(.bastify-default-mode) .main-view-container,
+html:not(.bastify-default-mode) .main-view-container__scroll-node,
+html:not(.bastify-default-mode) .main-view-container__scroll-node-child,
+html:not(.bastify-default-mode) .main-home-content {
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+/* Remove boxed Home header gradient & playlist topbar fade background */
+html:not(.bastify-default-mode) .main-topBar-background,
+html:not(.bastify-default-mode) .main-topBar-background::after,
+html:not(.bastify-default-mode) .main-topBar-overlay {
+  background: transparent !important;
+  background-image: none !important;
+  opacity: 0 !important;
+}
+html:not(.bastify-default-mode) .main-home-homeHeader,
+html:not(.bastify-default-mode) .main-home-filterChipsSection {
+  background: transparent !important;
+  background-image: none !important;
+}
+
+/* Top-left Playlist/Album sticky title (▶ Playlist Name) styled as a matching floating pill when scrolled */
+html:not(.bastify-default-mode) .main-topBar-container:not(:has(.marketplace-tabBar)) {
+  top: 2px !important;
+  padding-inline: 16px !important;
+}
+html:not(.bastify-default-mode) .main-entityHeader-topbarContentFadeIn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  height: 48px !important;
+  max-width: 280px !important;
+  padding: 4px 16px 4px 6px !important;
+  border-radius: 999px !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.065) 0%, transparent 100%),
+    rgba(var(--spice-rgb-sidebar), 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  box-shadow:
+    0 12px 32px rgba(0, 0, 0, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+}
+html:not(.bastify-default-mode) .main-entityHeader-topbarContentFadeIn .main-topBar-playButtonWrapper button > span:first-child {
+  inline-size: 36px !important;
+  block-size: 36px !important;
+  min-block-size: 36px !important;
+}
+html:not(.bastify-default-mode) .main-entityHeader-topbarTitle {
+  font-size: 15px !important;
+  font-weight: 700 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+
+/* Home Filter Chips — non-sticky so they scroll up cleanly with page content */
+html:not(.bastify-default-mode) .main-home-filterChipsContainer {
+  position: relative !important;
+  top: auto !important;
+  background: transparent !important;
+}
+html:not(.bastify-default-mode) .main-home-filterChipsSection,
+html:not(.bastify-default-mode) .main-home-filterChipsSection::after {
+  display: none !important;
+  background: transparent !important;
+}
+html:not(.bastify-default-mode) .main-home-filterChipsContainer button {
+  background: rgba(255, 255, 255, 0.09) !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: var(--spice-text) !important;
+  border-radius: 999px !important;
+  transition: background-color 0.16s ease !important;
+}
+html:not(.bastify-default-mode) .main-home-filterChipsContainer button:hover {
+  background: rgba(255, 255, 255, 0.17) !important;
+}
+html:not(.bastify-default-mode) .main-home-filterChipsContainer button[aria-checked="true"],
+html:not(.bastify-default-mode) .main-home-filterChipsContainer button[aria-pressed="true"] {
+  background: var(--spice-button) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+}
+
+/* Home Shortcuts / Quick Picks Grid */
+html:not(.bastify-default-mode) [data-testid="shortcut-card"],
+html:not(.bastify-default-mode) .view-homeShortcutsGrid-shortcut {
+  background: var(--bastify-glass-card) !important;
+  border: 1px solid rgba(255, 255, 255, 0.07) !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease !important;
+}
+html:not(.bastify-default-mode) [data-testid="shortcut-card"]:hover,
+html:not(.bastify-default-mode) .view-homeShortcutsGrid-shortcut:hover {
+  background: var(--bastify-glass-card-hover) !important;
+  border-color: rgba(255, 255, 255, 0.16) !important;
+}
+
+/* Play buttons on Shortcuts & Cards: ONLY visible on hover/focus (never stuck visible!) */
+html:not(.bastify-default-mode) .view-homeShortcutsGrid-shortcut .view-homeShortcutsGrid-trailingOverlay {
+  inset-inline-end: 10px !important;
+  top: 0 !important;
+  bottom: 0 !important;
+  width: auto !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+html:not(.bastify-default-mode) .view-homeShortcutsGrid-shortcut .view-homeShortcutsGrid-PlayButtonContainer [data-testid="play-button"] > span:first-child {
+  inline-size: 38px !important;
+  block-size: 38px !important;
+  min-block-size: 38px !important;
+}
+html:not(.bastify-default-mode) .view-homeShortcutsGrid-shortcut .view-homeShortcutsGrid-PlayButtonContainer [data-testid="play-button"] svg {
+  width: 17px !important;
+  height: 17px !important;
+}
+html:not(.bastify-default-mode) .view-homeShortcutsGrid-shortcut .view-homeShortcutsGrid-PlayButtonContainer,
+html:not(.bastify-default-mode) .main-card-PlayButtonContainer {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  transition: opacity 0.18s ease, transform 0.18s ease !important;
+}
+html:not(.bastify-default-mode) .view-homeShortcutsGrid-shortcut:hover .view-homeShortcutsGrid-PlayButtonContainer,
+html:not(.bastify-default-mode) .view-homeShortcutsGrid-shortcut:focus-within .view-homeShortcutsGrid-PlayButtonContainer,
+html:not(.bastify-default-mode) .view-homeShortcutsGrid-shortcut .view-homeShortcutsGrid-PlayButtonContainerVisible,
+html:not(.bastify-default-mode) .main-card-cardContainer:hover .main-card-PlayButtonContainer,
+html:not(.bastify-default-mode) .main-card-cardContainer:focus-within .main-card-PlayButtonContainer,
+html:not(.bastify-default-mode) .main-card-card:hover .main-card-PlayButtonContainer,
+html:not(.bastify-default-mode) .main-card-card:focus-within .main-card-PlayButtonContainer {
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+/* Keep outer Play button wrapper transparent; color is handled cleanly by .encore-bright-accent-set */
+html:not(.bastify-default-mode) .main-playButton-PlayButton button,
+html:not(.bastify-default-mode) .view-homeShortcutsGrid-PlayButtonContainer button,
+html:not(.bastify-default-mode) .main-card-PlayButtonContainer button {
+  background-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Soft accent glow ONLY on the actual Encore inner button circle */
+html:not(.bastify-default-mode) [data-testid="play-button"] > span:first-child {
+  box-shadow: 0 6px 18px rgba(var(--spice-rgb-button), 0.36) !important;
+}
+
+/* Media Cards (Figma .tile — 15px radius, lightweight hover) */
+html:not(.bastify-default-mode) .main-card-card,
+html:not(.bastify-default-mode) .main-card-cardContainer,
+html:not(.bastify-default-mode) [data-testid="grid-search-results"] [role="group"] {
+  background: var(--bastify-glass-card) !important;
+  border: 1px solid rgba(255, 255, 255, 0.06) !important;
+  border-radius: 15px !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease !important;
+}
+html:not(.bastify-default-mode) .main-card-card:hover,
+html:not(.bastify-default-mode) .main-card-cardContainer:hover {
+  background: var(--bastify-glass-card-hover) !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+html:not(.bastify-default-mode) .main-card-imageContainer,
+html:not(.bastify-default-mode) .main-cardImage-imageWrapper:not(.main-cardImage-circular),
+html:not(.bastify-default-mode) .main-cardImage-image:not(.main-cardImage-circular) {
+  border-radius: 10px !important;
+}
+
+/* Entity Header — seamless transparent blend directly onto ambient background (no outer card box) */
+html:not(.bastify-default-mode) .main-entityHeader-container:not(.main-entityHeader-withBackgroundImage):not(.main-entityHeader-fullBleedHeight):not(.main-entityHeader-contentFullBleed) {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 18px 28px 20px !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+/* Full-Bleed Banner Header (Daily Mix, Artists, Editorial Playlists with [data-testid="background-image"]):
+   zero glass box over photo, pixel-aligned to top: 0, silky bottom fade into ambient gradient */
+html:not(.bastify-default-mode) .main-view-container:has([data-testid="background-image"]) .main-view-container__scroll-node-child {
+  padding-top: 0 !important;
+}
+html:not(.bastify-default-mode) .main-view-container:has([data-testid="background-image"]) .main-entityHeader-container,
+html:not(.bastify-default-mode) .main-entityHeader-container.main-entityHeader-withBackgroundImage,
+html:not(.bastify-default-mode) .main-entityHeader-container.main-entityHeader-fullBleedHeight,
+html:not(.bastify-default-mode) .main-entityHeader-container.main-entityHeader-contentFullBleed {
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 76px 28px 28px !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+html:not(.bastify-default-mode) .main-view-container:has([data-testid="background-image"]) .main-entityHeader-headerText {
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.62) !important;
+}
+html:not(.bastify-default-mode) .before-scroll-node > div:has([data-testid="background-image"]) {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 66%, transparent 100%) !important;
+  mask-image: linear-gradient(to bottom, #000 0%, #000 66%, transparent 100%) !important;
+}
+html:not(.bastify-default-mode) .venMPE3QitySGonlITLf,
+html:not(.bastify-default-mode) .AE3dcjFNJ9068_vrnLB6 {
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.34) 0%,
+    rgba(0, 0, 0, 0.08) 42%,
+    rgba(0, 0, 0, 0.62) 100%
+  ) !important;
+}
+html:not(.bastify-default-mode) .venMPE3QitySGonlITLf::after,
+html:not(.bastify-default-mode) .AE3dcjFNJ9068_vrnLB6::after {
+  display: none !important;
+}
+
+/* Remove harsh solid/colored rectangular bands behind Playlist/Album Action Bars & overscroll strips */
+html:not(.bastify-default-mode) [data-testid="overscroll-background"],
+html:not(.bastify-default-mode) .main-entityHeader-backgroundColor,
+html:not(.bastify-default-mode) .main-actionBarBackground-background,
+html:not(.bastify-default-mode) .playlist-playlist-actionBarBackground-background,
+html:not(.bastify-default-mode) [class*="actionBarBackground"] {
+  display: none !important;
+  background: transparent !important;
+  background-color: transparent !important;
+  background-image: none !important;
+}
+html:not(.bastify-default-mode) .main-entityHeader-image:not(.main-entityHeader-circle) {
+  border-radius: 16px !important;
+  box-shadow: 0 10px 24px rgba(var(--spice-rgb-shadow), 0.4) !important;
+}
+
+/* Follow / Outline Pill Buttons (Figma .outlineBtn) */
+html:not(.bastify-default-mode) button[data-testid="follow-button"],
+html:not(.bastify-default-mode) .main-actionBar-ActionBarContainer button[aria-label*="Follow" i],
+html:not(.bastify-default-mode) .main-actionBar-ActionBarContainer button[aria-label*="Ikuti" i] {
+  border: 1px solid rgba(255, 255, 255, 0.44) !important;
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-radius: 28px !important;
+  color: #ffffff !important;
+  transition: background-color 0.16s ease !important;
+}
+html:not(.bastify-default-mode) button[data-testid="follow-button"]:hover {
+  background: rgba(255, 255, 255, 0.18) !important;
+}
+
+/* Tracklist (non-sticky header so # Title / Album NEVER overlaps tracks when scrolling!) */
+html:not(.bastify-default-mode) .main-trackList-trackListHeader {
+  position: relative !important;
+  top: auto !important;
+  background: transparent !important;
+  border-bottom: 1px solid var(--bastify-line) !important;
+  box-shadow: none !important;
+}
+html:not(.bastify-default-mode) .main-trackList-trackListHeaderRow {
+  border-bottom-color: var(--bastify-line) !important;
+  color: var(--spice-subtext) !important;
+}
+html:not(.bastify-default-mode) .main-trackList-trackListRow {
+  border-radius: 12px !important;
+  transition: background-color 0.14s ease !important;
+}
+html:not(.bastify-default-mode) .main-trackList-trackListRow:hover {
+  background: rgba(255, 255, 255, 0.075) !important;
+}
+html:not(.bastify-default-mode) .main-trackList-trackListRow[aria-selected="true"],
+html:not(.bastify-default-mode) .main-trackList-trackListRow.main-trackList-active {
+  background: rgba(var(--spice-rgb-selected-row), 0.17) !important;
+}
+html:not(.bastify-default-mode) .main-trackList-rowImage {
+  border-radius: 8px !important;
+}
+
+/* ---------- 6. RIGHT SIDEBAR — TRUE FLOATING OVERLAY OVER FULL-WIDTH MAIN VIEW ---------- */
+html:not(.bastify-default-mode) .Root__right-sidebar {
+  position: relative !important;
+  z-index: 25 !important;
+  pointer-events: none !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  margin: 0 !important;
+  overflow: visible !important;
+}
+
+html:not(.bastify-default-mode) .Root__right-sidebar-peek,
+html:not(.bastify-default-mode) .Root__right-sidebar-overlay,
+html:not(.bastify-default-mode) .Root__right-sidebar-overlayWrapper,
+html:not(.bastify-default-mode) .Root__right-sidebar-peekContent {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  pointer-events: none !important;
+}
+
+html:not(.bastify-default-mode) .Root__right-sidebar .LayoutResizer__resize-bar,
+html:not(.bastify-default-mode) .Root__right-sidebar-collapsed.Root__right-sidebar-peek,
+html:not(.bastify-default-mode) .Root__right-sidebar-collapsed.Root__right-sidebar-peek .Root__right-sidebar-overlay,
+html:not(.bastify-default-mode) .Root__right-sidebar-collapsed.Root__right-sidebar-peek .Root__right-sidebar-overlayButton {
+  pointer-events: auto !important;
+}
+
+/* Unified Floating Capsule for Right Sidebar — floats over full-width Main View without cutting it off */
+html:not(.bastify-default-mode) #Desktop_PanelContainer_Id {
+  pointer-events: auto !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, transparent 100%),
+    rgba(var(--spice-rgb-sidebar), 0.9) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: 24px !important;
+  margin: 70px 12px 102px 6px !important;
+  height: calc(100% - 172px) !important;
+  max-height: calc(100% - 172px) !important;
+  box-shadow:
+    0 16px 42px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  overflow: hidden !important;
+}
+html:not(.bastify-default-mode) #Desktop_PanelContainer_Id::before,
+html:not(.bastify-default-mode) #Desktop_PanelContainer_Id .EsUNkZWFxKwc6fbKNfzW,
+html:not(.bastify-default-mode) #Desktop_PanelContainer_Id .QIBjBaN3C9pj9bsrHAPv,
+html:not(.bastify-default-mode) #Desktop_PanelContainer_Id .EDgXuV5wMChY7CX03Q8Z,
+html:not(.bastify-default-mode) #Desktop_PanelContainer_Id .LxPgdF76MSdMsObZ2Jfg {
+  display: none !important;
+  background: transparent !important;
+  background-image: none !important;
+}
+html:not(.bastify-default-mode) #Desktop_PanelContainer_Id > * {
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+  border-radius: 23px !important;
+  background: transparent !important;
+  overflow: hidden !important;
+}
+
+html:not(.bastify-default-mode) .Root__right-sidebar-collapsed.Root__right-sidebar-peek {
+  width: 38px !important;
+  min-width: 38px !important;
+  height: calc(100% - 172px) !important;
+  margin: 70px 12px 102px 4px !important;
+  border-radius: 999px !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, transparent 100%),
+    rgba(var(--spice-rgb-sidebar), 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow:
+    0 10px 28px rgba(0, 0, 0, 0.38),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09) !important;
+  overflow: hidden !important;
+  opacity: 0 !important;
+  transition: opacity 0.22s ease, background-color 0.18s ease, border-color 0.18s ease !important;
+}
+html:not(.bastify-default-mode) .Root__right-sidebar-collapsed.Root__right-sidebar-peek:hover {
+  opacity: 1 !important;
+  background: rgba(var(--spice-rgb-sidebar), 0.94) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+html:not(.bastify-default-mode) .Root__right-sidebar-collapsed .Root__right-sidebar-overlayWrapper {
+  width: 100% !important;
+  height: 100% !important;
+  inset: 0 !important;
+  transform: none !important;
+}
+html:not(.bastify-default-mode) .Root__right-sidebar-collapsed .Root__right-sidebar-overlay {
+  background: transparent !important;
+  opacity: 1 !important;
+}
+html:not(.bastify-default-mode) .Root__right-sidebar-collapsed .Root__right-sidebar-overlayButton {
+  transform: none !important;
+  color: var(--spice-subtext) !important;
+}
+html:not(.bastify-default-mode) .Root__right-sidebar-collapsed:hover .Root__right-sidebar-overlayButton {
+  color: #ffffff !important;
+}
+html:not(.bastify-default-mode) .Root__right-sidebar-collapsed .Root__right-sidebar-peekContent,
+html:not(.bastify-default-mode) .Root__right-sidebar-collapsed #Desktop_PanelContainer_Id {
+  opacity: 0 !important;
+  pointer-events: none !important;
+  margin: 0 !important;
+  border: none !important;
+  box-shadow: none !important;
+}
+
+html:not(.bastify-default-mode) .main-nowPlayingView-mainContainer,
+html:not(.bastify-default-mode) .main-nowPlayingView-mainContainerV2,
+html:not(.bastify-default-mode) .main-nowPlayingView-panel,
+html:not(.bastify-default-mode) .main-nowPlayingView-container,
+html:not(.bastify-default-mode) .main-buddyFeed-container {
+  background: transparent !important;
+  border-radius: 0 !important;
+}
+
+/* Clean top cap for sticky Now Playing View header flush inside the unified floating capsule */
+html:not(.bastify-default-mode) .main-nowPlayingView-headerContainer,
+html:not(.bastify-default-mode) .main-nowPlayingView-headerContainerV2 {
+  z-index: 10 !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, transparent 100%),
+    rgba(var(--spice-rgb-sidebar), 0.96) !important;
+  border: none !important;
+  border-radius: 23px 23px 0 0 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  margin: 0 !important;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24) !important;
+  animation: none !important;
+}
+
+/* Big Now Playing Artwork (Figma 19px radius) */
+html:not(.bastify-default-mode) .main-nowPlayingView-coverArtContainer,
+html:not(.bastify-default-mode) .main-nowPlayingView-coverArtContainer img,
+html:not(.bastify-default-mode) .main-nowPlayingView-canvasContainer {
+  border-radius: 19px !important;
+  overflow: hidden !important;
+  box-shadow: 0 12px 24px rgba(var(--spice-rgb-shadow), 0.38) !important;
+}
+
+/* Right Sidebar Inner Info Cards (clean glass inside unified floating capsule) */
+html:not(.bastify-default-mode) .main-nowPlayingView-section,
+html:not(.bastify-default-mode) .Root__right-sidebar [class*="Card"],
+html:not(.bastify-default-mode) .Root__right-sidebar section > div[style*="background"] {
+  background: var(--bastify-glass-card) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 16px !important;
+  box-shadow: none !important;
+}
+html:not(.bastify-default-mode) .main-nowPlayingView-section .main-nowPlayingView-queue,
+html:not(.bastify-default-mode) .main-nowPlayingView-section .main-nowPlayingView-aboutArtist,
+html:not(.bastify-default-mode) .main-nowPlayingView-section [class*="Card"] {
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Zen / Compact Now Playing View — hides ads, merch, live events (On tour), credits, music videos */
+html:not(.bastify-default-mode).bastify-zen-npv #Desktop_PanelContainer_Id [data-testid="ad-companion-card"],
+html:not(.bastify-default-mode).bastify-zen-npv #Desktop_PanelContainer_Id [data-testid="ads-video-player-npv"],
+html:not(.bastify-default-mode).bastify-zen-npv #Desktop_PanelContainer_Id [data-testid="embedded-ad"],
+html:not(.bastify-default-mode).bastify-zen-npv #Desktop_PanelContainer_Id [data-testid="video-player-ad-wrapper"],
+html:not(.bastify-default-mode).bastify-zen-npv #Desktop_PanelContainer_Id .main-nowPlayingView-musicVideo,
+html:not(.bastify-default-mode).bastify-zen-npv #Desktop_PanelContainer_Id .artist-artistAbout-merch,
+html:not(.bastify-default-mode).bastify-zen-npv #Desktop_PanelContainer_Id .artist-artistOverview-merch,
+html:not(.bastify-default-mode).bastify-zen-npv #Desktop_PanelContainer_Id .artist-artistOnTour-condensed,
+html:not(.bastify-default-mode).bastify-zen-npv #Desktop_PanelContainer_Id .artist-artistOnTour-onTourShelfGrid,
+html:not(.bastify-default-mode).bastify-zen-npv #Desktop_PanelContainer_Id .main-nowPlayingView-section:has(a[href*="/concert"]),
+html:not(.bastify-default-mode).bastify-zen-npv #Desktop_PanelContainer_Id .main-nowPlayingView-section:has(a[href*="/concerts"]),
+html:not(.bastify-default-mode).bastify-zen-npv #Desktop_PanelContainer_Id .main-nowPlayingView-section:has(a[href*="/merch"]),
+html:not(.bastify-default-mode).bastify-zen-npv #Desktop_PanelContainer_Id .main-nowPlayingView-section:has([class*="onTour"]),
+html:not(.bastify-default-mode).bastify-zen-npv #Desktop_PanelContainer_Id .main-nowPlayingView-section:has(.main-nowPlayingView-musicVideo),
+html:not(.bastify-default-mode).bastify-zen-npv [data-bastify-zen-hide="1"] {
+  display: none !important;
+}
+
+/* ---------- 6B. CINEMATIC LYRICS & FULLSCREEN CINEMA MODE (Zero Collision) ---------- */
+/* Hide floating topbar capsules whenever Spotify Cinema / Fullscreen mode is active so Cinema controls are 100% unobstructed */
+html:not(.bastify-default-mode):fullscreen .Root__globalNav,
+html:not(.bastify-default-mode) .Root__top-container:has(.Root__cinema-view) .Root__globalNav {
+  display: none !important;
+  pointer-events: none !important;
+}
+
+/* Keep Cinema View clean edge-to-edge above grid without topbar collision */
+html:not(.bastify-default-mode) .Root__cinema-view {
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+
+/* Push non-cinema Spicy Lyrics / Beautiful Lyrics / inline lyrics controls below floating top capsules */
+html:not(.bastify-default-mode):not(:fullscreen) #SpicyLyricsPage,
+html:not(.bastify-default-mode):not(:fullscreen) .BeautifulLyricsPage {
+  padding-top: 68px !important;
+  box-sizing: border-box !important;
+}
+
+html:not(.bastify-default-mode):not(:fullscreen) #SpicyLyricsPage .ViewControls,
+html:not(.bastify-default-mode):not(:fullscreen) #SpicyLyricsPage [class*="ViewControls"],
+html:not(.bastify-default-mode):not(:fullscreen) #SpicyLyricsPage .TopControls,
+html:not(.bastify-default-mode):not(:fullscreen) .BeautifulLyricsPage .ViewControls,
+html:not(.bastify-default-mode):not(:fullscreen) .BeautifulLyricsPage .Controls,
+html:not(.bastify-default-mode):not(:fullscreen) .lyrics-lyrics-coverTopBar {
+  top: 70px !important;
+  margin-top: 0 !important;
+}
+
+html:not(.bastify-default-mode) .lyrics-lyrics-container,
+html:not(.bastify-default-mode) .lyrics-lyrics-background,
+html:not(.bastify-default-mode) .main-lyricsCinema-container {
+  background: transparent !important;
+  --lyrics-color-background: transparent !important;
+  --lyrics-color-active: #ffffff !important;
+  --lyrics-color-inactive: rgba(255, 255, 255, 0.56) !important;
+  --lyrics-color-passed: rgba(255, 255, 255, 0.36) !important;
+  --lyrics-color-messaging: var(--spice-subtext) !important;
+}
+
+html:not(.bastify-default-mode) .lyrics-lyrics-contentContainer {
+  max-width: 900px !important;
+  margin-inline: auto !important;
+  padding-inline: 24px !important;
+}
+
+html:not(.bastify-default-mode) .lyrics-lyricsContent-lyric {
+  text-align: center !important;
+  line-height: 1.48 !important;
+  letter-spacing: -0.025em !important;
+  padding-block: 6px !important;
+  transform-origin: center center !important;
+  transition: opacity 0.22s ease, transform 0.22s ease, color 0.22s ease !important;
+}
+
+html:not(.bastify-default-mode) .lyrics-lyricsContent-lyric.lyrics-lyricsContent-previous {
+  opacity: 0.38 !important;
+}
+
+html:not(.bastify-default-mode) .lyrics-lyricsContent-lyric.lyrics-lyricsContent-upcoming {
+  opacity: 0.62 !important;
+}
+
+html:not(.bastify-default-mode) .lyrics-lyricsContent-lyric.lyrics-lyricsContent-isInteractive:hover {
+  opacity: 0.94 !important;
+  color: #ffffff !important;
+}
+
+html:not(.bastify-default-mode) .lyrics-lyricsContent-lyric.lyrics-lyricsContent-active,
+html:not(.bastify-default-mode) .lyrics-lyricsContent-lyric.lyrics-lyricsContent-highlight {
+  opacity: 1 !important;
+  color: #ffffff !important;
+  font-weight: 800 !important;
+  transform: scale(1.045) !important;
+  text-shadow: 0 2px 18px rgba(var(--spice-rgb-button), 0.35) !important;
+}
+
+html:not(.bastify-default-mode) .lyrics-lyricsContent-provider {
+  text-align: center !important;
+  opacity: 0.55 !important;
+  margin-top: 24px !important;
+}
+
+/* ---------- 7. BOTTOM NOW PLAYING BAR — PURE FLOATING CAPSULE OVERLAY ---------- */
+html:not(.bastify-default-mode) .Root__top-container {
+  --now-playing-bar-height: 0px !important;
+}
+
+/* Let main view extend all the way to the top & bottom edges behind the floating capsules */
+html:not(.bastify-default-mode) .main-view-container__scroll-node-child {
+  padding-top: 66px !important;
+  padding-bottom: 108px !important;
+}
+html:not(.bastify-default-mode) .main-yourLibraryX-libraryRootlist,
+html:not(.bastify-default-mode) .main-nowPlayingView-mainContainer,
+html:not(.bastify-default-mode) .main-nowPlayingView-mainContainerV2 {
+  padding-bottom: 16px !important;
+}
+
+html:not(.bastify-default-mode) .Root__now-playing-bar {
+  position: fixed !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  z-index: 90 !important;
+  background: transparent !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding: 0 16px 14px !important;
+  margin: 0 !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: flex-end !important;
+  pointer-events: none !important;
+}
+
+html:not(.bastify-default-mode) {
+  --bastify-player-w: min(calc(100vw - 32px), 1180px);
+}
+
+html:not(.bastify-default-mode) .main-nowPlayingBar-container {
+  pointer-events: auto !important;
+  width: var(--bastify-player-w) !important;
+  min-width: 0 !important;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.065) 0%, transparent 100%),
+    rgba(var(--spice-rgb-player), 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.15) !important;
+  border-radius: 26px !important;
+  padding: 0 18px 0 12px !important;
+  box-shadow:
+    0 14px 38px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1) !important;
+  overflow: hidden !important;
+}
+
+/* ---------- 7B. MODULAR FLOATING BOTTOM DOCKS (FILLS EMPTY SPACE UNDER LEFT & RIGHT SIDEBARS) ---------- */
+html.bastify-default-mode .bastify-dock-pod,
+html:fullscreen .bastify-dock-pod,
+html:has(.Root__cinema-view) .bastify-dock-pod {
+  display: none !important;
+}
+
+/* Hide side docks gracefully only when the window is too narrow to have space next to the full-size player */
+@media (max-width: 1360px) {
+  .bastify-dock-pod {
+    display: none !important;
+  }
+}
+
+.bastify-dock-pod {
+  position: fixed;
+  bottom: 14px;
+  height: 76px;
+  width: clamp(110px, calc((100vw - var(--bastify-player-w)) / 2 - 22px), 380px);
+  z-index: 91;
+  border-radius: 24px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.065) 0%, transparent 100%),
+    rgba(var(--spice-rgb-player), 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.44),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  overflow: hidden;
+  user-select: none;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+}
+.bastify-dock-pod:hover {
+  border-color: rgba(255, 255, 255, 0.28);
+}
+#bastify-dock-left {
+  left: 12px;
+  right: auto;
+}
+#bastify-dock-right {
+  right: 12px;
+  left: auto;
+}
+.bastify-dock-pod[data-mode="off"] {
+  display: none !important;
+}
+
+/* Diorama Stage & Time-of-Day Sky Tints (pure GPU CSS gradients, zero blur) */
+.bastify-scene-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+  overflow: hidden;
+}
+.bastify-scene-wrap[data-tod="day"] {
+  background: linear-gradient(180deg, #3b82b8 0%, #6cb7d6 62%, #8ecae6 100%);
+}
+.bastify-scene-wrap[data-tod="sunset"] {
+  background: linear-gradient(180deg, #3b2259 0%, #9b3f6b 48%, #e8895a 100%);
+}
+.bastify-scene-wrap[data-tod="night"] {
+  background: linear-gradient(180deg, #0d132b 0%, #1b2248 64%, #262952 100%);
+}
+.bastify-scene-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.bastify-scene-pixel {
+  image-rendering: pixelated;
+  shape-rendering: crispEdges;
+}
+
+/* Clickable pop reaction bubble (♪ / ♥) */
+.bastify-pop-note {
+  position: absolute;
+  left: 50%;
+  bottom: 34px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #ffffff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.55);
+  pointer-events: none;
+  animation: bastifyPopUp 0.85s ease-out forwards;
+  z-index: 6;
+}
+@keyframes bastifyPopUp {
+  0% { opacity: 0; transform: translate(-50%, 6px) scale(0.7); }
+  20% { opacity: 1; transform: translate(-50%, -6px) scale(1.1); }
+  100% { opacity: 0; transform: translate(-50%, -28px) scale(0.95); }
+}
+
+/* Pure GPU transform animations — paused automatically when music is paused! */
+@keyframes bastifyDanceHop {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes bastifyDanceSway {
+  0%, 100% { transform: rotate(-4deg) translateY(0); }
+  50% { transform: rotate(4deg) translateY(-3px); }
+}
+@keyframes bastifyArmWave {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(14deg); }
+}
+@keyframes bastifyPetBob {
+  0%, 100% { transform: translateY(0) scaleY(1); }
+  45% { transform: translateY(-3.5px) scaleY(1.04); }
+}
+@keyframes bastifyNoteRise {
+  0% { opacity: 0; transform: translate(0, 4px) scale(0.75); }
+  22% { opacity: 0.95; }
+  80% { opacity: 0.8; }
+  100% { opacity: 0; transform: translate(6px, -22px) scale(1.05); }
+}
+@keyframes bastifySmokeRise {
+  0% { opacity: 0; transform: translate(0, 2px) scale(0.8); }
+  30% { opacity: 0.72; }
+  100% { opacity: 0; transform: translate(7px, -18px) scale(1.25); }
+}
+@keyframes bastifyZzzFloat {
+  0% { opacity: 0; transform: translate(0, 3px) scale(0.8); }
+  30% { opacity: 0.9; }
+  100% { opacity: 0; transform: translate(5px, -14px) scale(1.05); }
+}
+@keyframes bastifyStarTwinkle {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+@keyframes bastifyTreeSway {
+  0%, 100% { transform: rotate(-2deg); }
+  50% { transform: rotate(2deg); }
+}
+@keyframes bastifyVinylSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+@keyframes bastifyRainFall {
+  0% { transform: translate3d(4px, -18px, 0); opacity: 0; }
+  20% { opacity: 0.72; }
+  90% { opacity: 0.72; }
+  100% { transform: translate3d(-12px, 82px, 0); opacity: 0; }
+}
+@keyframes bastifySnowFall {
+  0% { transform: translate3d(0, -10px, 0); opacity: 0; }
+  20% { opacity: 0.9; }
+  100% { transform: translate3d(-8px, 82px, 0); opacity: 0.2; }
+}
+@keyframes bastifyFirefly {
+  0%, 100% { transform: translate3d(0, 0, 0); opacity: 0.2; }
+  50% { transform: translate3d(8px, -10px, 0); opacity: 1; }
+}
+
+.bastify-anim-tree {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+  animation: bastifyTreeSway 3.4s ease-in-out infinite;
+}
+.bastify-anim-star {
+  animation: bastifyStarTwinkle 2.6s ease-in-out infinite;
+}
+.bastify-anim-star:nth-of-type(even) {
+  animation-delay: 1.1s;
+}
+
+/* Music-reactive elements: idle/sleep when paused, dance when html.bastify-music-playing */
+.bastify-anim-dancer-a,
+.bastify-anim-dancer-b,
+.bastify-anim-pet,
+.bastify-anim-smoke,
+.bastify-anim-note {
+  transform-box: fill-box;
+  transform-origin: bottom center;
+}
+.bastify-anim-dancer-a {
+  animation: bastifyDanceHop 0.58s ease-in-out infinite;
+  animation-play-state: paused;
+}
+.bastify-anim-dancer-b {
+  animation: bastifyDanceSway 0.68s ease-in-out infinite;
+  animation-delay: 0.16s;
+  animation-play-state: paused;
+}
+.bastify-anim-pet {
+  animation: bastifyPetBob 0.56s ease-in-out infinite;
+  animation-delay: 0.08s;
+  animation-play-state: paused;
+}
+.bastify-anim-note {
+  opacity: 0;
+  animation: bastifyNoteRise 2.1s ease-out infinite;
+  animation-play-state: paused;
+}
+.bastify-anim-note-2 {
+  animation-delay: 0.95s;
+}
+.bastify-anim-smoke {
+  animation: bastifySmokeRise 2.4s ease-out infinite;
+}
+.bastify-anim-zzz {
+  animation: bastifyZzzFloat 2.3s ease-out infinite;
+  opacity: 0.85;
+}
+
+html.bastify-music-playing .bastify-anim-dancer-a,
+html.bastify-music-playing .bastify-anim-dancer-b,
+html.bastify-music-playing .bastify-anim-pet,
+html.bastify-music-playing .bastify-anim-note {
+  animation-play-state: running !important;
+}
+html.bastify-music-playing .bastify-anim-zzz {
+  display: none !important;
+}
+html:not(.bastify-music-playing) .bastify-anim-note {
+  display: none !important;
+}
+
+/* Lights toggleable by clicking house/loft */
+.bastify-scene-wrap[data-lights="off"] .bastify-win-glow {
+  fill: #272d4a !important;
+  opacity: 0.55 !important;
+}
+.bastify-scene-wrap[data-tod="day"]:not([data-lights="on"]) .bastify-win-glow {
+  fill: #a8d8f0 !important;
+  opacity: 0.82 !important;
+}
+.bastify-scene-wrap[data-tod="day"] .bastify-night-only,
+.bastify-scene-wrap[data-tod="sunset"] .bastify-night-only {
+  display: none !important;
+}
+.bastify-scene-wrap[data-tod="night"] .bastify-day-only,
+.bastify-scene-wrap[data-tod="sunset"] .bastify-day-only {
+  display: none !important;
+}
+.bastify-scene-wrap[data-tod="day"] .bastify-sunset-only,
+.bastify-scene-wrap[data-tod="night"] .bastify-sunset-only {
+  display: none !important;
+}
+
+/* Weather overlay layer */
+.bastify-weather-layer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 3;
+}
+.bastify-rain-drop {
+  position: absolute;
+  top: 0;
+  width: 1.5px;
+  height: 11px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, rgba(210, 238, 255, 0), rgba(210, 238, 255, 0.82));
+  animation: bastifyRainFall 0.9s linear infinite;
+}
+.bastify-snow-dot {
+  position: absolute;
+  top: 0;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.9);
+  animation: bastifySnowFall 3.2s linear infinite;
+}
+.bastify-firefly-dot {
+  position: absolute;
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: #ffe97d;
+  box-shadow: 0 0 6px #ffe97d;
+  animation: bastifyFirefly 2.8s ease-in-out infinite;
+}
+
+/* Digital Clock Widget */
+.bastify-dock-clock {
+  width: 100%;
+  height: 100%;
+  padding: 0 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  color: #ffffff;
+}
+.bastify-clock-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bastify-clock-time {
+  font-size: 22px;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+.bastify-clock-date {
+  font-size: 11px;
+  color: var(--spice-subtext, #c3b8df);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Pomodoro Focus Timer Widget */
+.bastify-dock-pomo {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 8px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  color: #ffffff;
+}
+.bastify-pomo-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.bastify-pomo-mode {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--spice-button-active, #ff7195);
+  background: rgba(var(--spice-rgb-button), 0.16);
+  border: 1px solid rgba(var(--spice-rgb-button-active), 0.28);
+  border-radius: 999px;
+  padding: 1px 7px;
+  cursor: pointer;
+}
+.bastify-pomo-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.bastify-pomo-time {
+  font-size: 20px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.bastify-pomo-btns {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.bastify-pomo-btn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-size: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.15s ease, transform 0.12s ease;
+}
+.bastify-pomo-btn:hover {
+  background: rgba(255, 255, 255, 0.22);
+  transform: scale(1.06);
+}
+.bastify-pomo-btn.is-primary {
+  background: var(--spice-button, #ff426b);
+  border-color: transparent;
+}
+.bastify-pomo-bar {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 6px;
+  height: 3px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+.bastify-pomo-bar > i {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, var(--spice-button, #ff426b), var(--spice-button-active, #ff7195));
+  border-radius: 99px;
+  transition: width 0.35s linear;
+}
+
+/* Mini Vinyl Turntable Widget */
+.bastify-dock-vinyl {
+  width: 100%;
+  height: 100%;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  color: #ffffff;
+}
+.bastify-vinyl-stage {
+  position: relative;
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+}
+.bastify-vinyl-disc {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at center, rgba(255, 255, 255, 0.14) 0 12px, transparent 12.5px),
+    repeating-radial-gradient(circle at center, #141418 0 2px, #212129 2.5px 4px);
+  border: 1.5px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: bastifyVinylSpin 5.5s linear infinite;
+  animation-play-state: paused;
+}
+html.bastify-music-playing .bastify-vinyl-disc {
+  animation-play-state: running;
+}
+.bastify-vinyl-label {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1.5px solid rgba(255, 255, 255, 0.35);
+  background: var(--spice-button, #ff426b);
+}
+.bastify-vinyl-spindle {
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #141418;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+.bastify-vinyl-arm {
+  position: absolute;
+  top: 2px;
+  right: -3px;
+  width: 18px;
+  height: 36px;
+  transform-origin: 12px 5px;
+  transform: rotate(-24deg);
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+html.bastify-music-playing .bastify-vinyl-arm {
+  transform: rotate(8deg);
+}
+.bastify-vinyl-meta {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.bastify-vinyl-state {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--spice-button-active, #ff7195);
+}
+.bastify-vinyl-title {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Custom 2D GIF / PNG / WebP Widget */
+.bastify-dock-custom {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 5px;
+  cursor: pointer;
+}
+.bastify-dock-custom img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  border-radius: 14px;
+  transition: opacity 0.2s ease, filter 0.2s ease;
+}
+html:not(.bastify-music-playing) .bastify-dock-custom.is-reactive img {
+  opacity: 0.78;
+}
+html.bastify-music-playing .bastify-dock-custom.is-reactive img {
+  animation: bastifyPetBob 0.62s ease-in-out infinite;
+}
+.bastify-dock-custom-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: var(--spice-subtext, #c3b8df);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: center;
+}
+.bastify-dock-custom-empty strong {
+  color: #ffffff;
+  font-size: 12px;
+}
+
+html:not(.bastify-default-mode) .main-nowPlayingBar-nowPlayingBar {
+  background: transparent !important;
+  height: 74px !important;
+}
+
+/* Bottom Cover Art (harmonized with capsule curvature) */
+html:not(.bastify-default-mode) .main-nowPlayingWidget-coverArt,
+html:not(.bastify-default-mode) .main-nowPlayingWidget-coverArt img,
+html:not(.bastify-default-mode) .main-coverSlotCollapsed-container img {
+  border-radius: 14px !important;
+}
+
+/* Center Play/Pause Button (Figma pure white circle + dark violet icon) */
+html:not(.bastify-default-mode) button[data-testid="control-button-playpause"],
+html:not(.bastify-default-mode) .player-controls__buttons > button {
+  background: #ffffff !important;
+  color: #271547 !important;
+  border-radius: 50% !important;
+  box-shadow: 0 3px 12px rgba(255, 255, 255, 0.2) !important;
+  transition: transform 0.16s ease !important;
+}
+html:not(.bastify-default-mode) button[data-testid="control-button-playpause"] svg,
+html:not(.bastify-default-mode) .player-controls__buttons > button svg {
+  fill: #271547 !important;
+  color: #271547 !important;
+}
+html:not(.bastify-default-mode) button[data-testid="control-button-playpause"]:hover,
+html:not(.bastify-default-mode) .player-controls__buttons > button:hover {
+  transform: scale(1.06) !important;
+}
+
+/* Active Shuffle / Repeat / Like / Queue Indicators */
+html:not(.bastify-default-mode) .main-genericButton-buttonActive,
+html:not(.bastify-default-mode) .main-addButton-active {
+  color: var(--spice-button-active) !important;
+}
+html:not(.bastify-default-mode) .main-genericButton-buttonActiveDot::after {
+  background-color: var(--spice-button-active) !important;
+}
+
+/* Progress & Volume Bars (Modern capsule gradient + subtle hover expand) */
+html:not(.bastify-default-mode) .progress-bar,
+html:not(.bastify-default-mode) .x-progressBar-progressBarBg {
+  --progress-bar-height: 5px !important;
+  --progress-bar-radius: 999px !important;
+  --bg-color: rgba(255, 255, 255, 0.18) !important;
+  --fg-color: var(--spice-button-active) !important;
+  --is-active-fg-color: var(--spice-button-active) !important;
+}
+html:not(.bastify-default-mode) .progress-bar:hover,
+html:not(.bastify-default-mode) .volume-bar:hover .progress-bar {
+  --progress-bar-height: 6px !important;
+}
+html:not(.bastify-default-mode) .x-progressBar-progressBarTrack {
+  background-color: rgba(255, 255, 255, 0.18) !important;
+  border-radius: 999px !important;
+  height: var(--progress-bar-height, 5px) !important;
+  transition: height 0.15s ease !important;
+}
+html:not(.bastify-default-mode) .x-progressBar-fillColor {
+  background: linear-gradient(90deg, var(--spice-button) 0%, var(--spice-button-active) 100%) !important;
+  border-radius: 999px !important;
+  height: var(--progress-bar-height, 5px) !important;
+}
+html:not(.bastify-default-mode) .progress-bar__slider {
+  background-color: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45) !important;
+}
+
+/* Connect Bar (hugs bottom of floating capsule cleanly) */
+html:not(.bastify-default-mode) .main-connectBar-connectBar {
+  background: var(--spice-button) !important;
+  color: #ffffff !important;
+  margin: 0 -18px 0 -12px !important;
+  border-radius: 0 !important;
+}
+
+/* ---------- 8. CONTEXT MENUS, SUBMENUS, POPOVERS, DIALOGS & MODALS ---------- */
+html:not(.bastify-default-mode) [data-tippy-root],
+html:not(.bastify-default-mode) #context-menu {
+  z-index: 9999 !important;
+}
+
+/* Hide Upgrade to Premium, Support, and Your Updates clutter from the Profile dropdown menu */
+html:not(.bastify-default-mode) .QcRz2QRl6_yDuIRsdxaH,
+html:not(.bastify-default-mode) .k8jsz_SoyJNqbiNfMDcp,
+html:not(.bastify-default-mode) [role="menu"] li:has(.QcRz2QRl6_yDuIRsdxaH),
+html:not(.bastify-default-mode) [role="menu"] li:has(a[href*="premium" i]),
+html:not(.bastify-default-mode) [role="menu"] li:has(a[href*="support.spotify" i]),
+html:not(.bastify-default-mode) [role="menu"] a[href*="premium" i][role="menuitem"],
+html:not(.bastify-default-mode) [role="menu"] a[href*="support.spotify" i][role="menuitem"],
+html:not(.bastify-default-mode) [data-bastify-hide-item="1"] {
+  display: none !important;
+}
+html:not(.bastify-default-mode) [data-bastify-no-divider="1"],
+html:not(.bastify-default-mode) [data-bastify-no-divider="1"]::after {
+  border-bottom: none !important;
+}
+html:not(.bastify-default-mode) [data-bastify-no-divider="1"]::after,
+html:not(.bastify-default-mode) [role="menu"] .e-101111-menu-divider:has(+ .QcRz2QRl6_yDuIRsdxaH),
+html:not(.bastify-default-mode) [role="menu"] .e-101111-menu-divider:has(+ [data-bastify-hide-item="1"]),
+html:not(.bastify-default-mode) [role="menu"] .main-contextMenu-dividerAfter:has(+ .QcRz2QRl6_yDuIRsdxaH),
+html:not(.bastify-default-mode) [role="menu"] .main-contextMenu-dividerAfter:has(+ [data-bastify-hide-item="1"]),
+html:not(.bastify-default-mode) [role="menu"] [role="separator"]:has(+ .QcRz2QRl6_yDuIRsdxaH),
+html:not(.bastify-default-mode) [role="menu"] [role="separator"]:has(+ [data-bastify-hide-item="1"]),
+html:not(.bastify-default-mode) [role="menu"] hr:has(+ .QcRz2QRl6_yDuIRsdxaH),
+html:not(.bastify-default-mode) [role="menu"] hr:has(+ [data-bastify-hide-item="1"]),
+html:not(.bastify-default-mode) [role="menu"] [data-bastify-no-divider="1"] ~ hr,
+html:not(.bastify-default-mode) [role="menu"] [data-bastify-no-divider="1"] ~ [role="separator"],
+html:not(.bastify-default-mode) [role="menu"] [data-bastify-no-divider="1"] ~ .main-contextMenu-dividerAfter,
+html:not(.bastify-default-mode) [role="menu"] [data-bastify-no-divider="1"] ~ .e-101111-menu-divider,
+html:not(.bastify-default-mode) [role="menu"] [data-bastify-no-divider="1"] ~ .e-101111-divider,
+html:not(.bastify-default-mode) [role="menu"] [data-bastify-no-divider="1"] ~ li:has(> hr),
+html:not(.bastify-default-mode) [role="menu"] [data-bastify-no-divider="1"] ~ div:has(> hr) {
+  display: none !important;
+}
+
+/* Strip Spotify's outer rectangular brown wrapper around submenus (Sleep timer, Share, etc.) */
+html:not(.bastify-default-mode) #context-menu div:has(> [role="menu"]),
+html:not(.bastify-default-mode) [data-tippy-root] div:has(> [role="menu"]),
+html:not(.bastify-default-mode) [data-tippy-root] div:has(> div > [role="menu"]) {
+  background: transparent !important;
+  background-color: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+}
+
+/* Single unified rounded card for menus & submenus */
+html:not(.bastify-default-mode) #context-menu ul,
+html:not(.bastify-default-mode) .main-contextMenu-menu,
+html:not(.bastify-default-mode) [role="menu"] {
+  background: rgba(var(--spice-rgb-main), 0.97) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 16px !important;
+  padding: 6px !important;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5) !important;
+}
+
+/* Submenus with a search box (e.g. "Add to playlist" -> "Find a playlist"):
+   style the outer container once and make inner nested [role="menu"] transparent (zero double box!) */
+html:not(.bastify-default-mode) [data-tippy-root] div:has(> div input):has([role="menu"]),
+html:not(.bastify-default-mode) #context-menu div:has(> div input):has([role="menu"]) {
+  background: rgba(var(--spice-rgb-main), 0.97) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 16px !important;
+  padding: 8px 6px 6px !important;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.5) !important;
+  overflow: hidden !important;
+}
+html:not(.bastify-default-mode) [data-tippy-root] div:has(> div input) [role="menu"],
+html:not(.bastify-default-mode) #context-menu div:has(> div input) [role="menu"],
+html:not(.bastify-default-mode) [role="menu"] [role="menu"] {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+}
+
+/* Clean rounded input inside "Find a playlist" submenu */
+html:not(.bastify-default-mode) #context-menu input,
+html:not(.bastify-default-mode) [data-tippy-root] input[role="searchbox"],
+html:not(.bastify-default-mode) [data-tippy-root] input[type="text"] {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 10px !important;
+  color: #ffffff !important;
+}
+
+html:not(.bastify-default-mode) .main-contextMenu-menuItemButton,
+html:not(.bastify-default-mode) [role="menu"] [role="menuitem"] {
+  border-radius: 9px !important;
+  transition: background-color 0.14s ease, color 0.14s ease !important;
+}
+html:not(.bastify-default-mode) .main-contextMenu-menuItemButton:hover,
+html:not(.bastify-default-mode) [role="menu"] [role="menuitem"]:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+}
+html:not(.bastify-default-mode) .main-contextMenu-dividerAfter::after,
+html:not(.bastify-default-mode) .main-contextMenu-dividerBefore::before {
+  border-color: var(--bastify-line) !important;
+}
+
+/* Modals */
+html:not(.bastify-default-mode) .GenericModal,
+html:not(.bastify-default-mode) .main-trackCreditsModal-container,
+html:not(.bastify-default-mode) .main-playlistEditDetailsModal-container {
+  background: rgba(var(--spice-rgb-main), 0.98) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55) !important;
+  color: var(--spice-text) !important;
+}
+html:not(.bastify-default-mode) .GenericModal__overlay {
+  background: rgba(14, 5, 41, 0.72) !important;
+}
+
+/* ============================================================================
+   9. BASTIFY MARKETPLACE REDESIGN (/marketplace Custom App — Zero-Lag)
+   ============================================================================ */
+
+html:not(.bastify-default-mode) .bastify-mp-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 26px 30px;
+  margin: 76px 0 18px !important;
+  border-radius: 22px;
+  background:
+    radial-gradient(ellipse at 85% 15%, rgba(var(--spice-rgb-button), 0.28), transparent 58%),
+    linear-gradient(125deg, rgba(var(--spice-rgb-main-elevated), 0.72), rgba(var(--spice-rgb-sidebar), 0.78));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+html:not(.bastify-default-mode) .bastify-mp-hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--spice-button-active);
+  background: rgba(var(--spice-rgb-button), 0.18);
+  border: 1px solid rgba(var(--spice-rgb-button-active), 0.34);
+  padding: 4px 11px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+html:not(.bastify-default-mode) .bastify-mp-hero-title {
+  font-size: clamp(24px, 2.3vw, 32px);
+  font-weight: 750;
+  letter-spacing: -0.04em;
+  color: #ffffff;
+  margin: 0 0 6px;
+  line-height: 1.15;
+}
+
+html:not(.bastify-default-mode) .bastify-mp-hero-sub {
+  font-size: 13.5px;
+  color: var(--spice-subtext);
+  margin: 0;
+  max-width: 540px;
+  line-height: 1.45;
+}
+
+html:not(.bastify-default-mode) .bastify-mp-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+}
+
+html:not(.bastify-default-mode) .bastify-mp-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 20px;
+  border-radius: 28px;
+  border: none;
+  background: var(--spice-button);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(var(--spice-rgb-button), 0.32);
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+html:not(.bastify-default-mode) .bastify-mp-btn-primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+}
+
+html:not(.bastify-default-mode) .bastify-mp-btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 18px;
+  border-radius: 28px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease;
+}
+html:not(.bastify-default-mode) .bastify-mp-btn-outline:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.48);
+}
+
+html:not(.bastify-default-mode) .bastify-mp-btn-primary svg,
+html:not(.bastify-default-mode) .bastify-mp-btn-outline svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+/* Marketplace Top Tab Bar (compact inline pill group, never a hollow full-width bar) */
+html:not(.bastify-default-mode) .marketplace-tabBar-nav {
+  width: fit-content !important;
+  max-width: 100% !important;
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+}
+html:not(.bastify-default-mode) .marketplace-tabBar {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  background: rgba(var(--spice-rgb-sidebar), 0.62) !important;
+  border: 1px solid var(--bastify-line) !important;
+  border-radius: 999px !important;
+  padding: 4px !important;
+}
+html:not(.bastify-default-mode) .marketplace-tabBar-headerItemLink {
+  border-radius: 999px !important;
+  padding: 7px 15px !important;
+  color: var(--spice-subtext) !important;
+  font-weight: 600 !important;
+  font-size: 13px !important;
+  transition: background-color 0.16s ease, color 0.16s ease !important;
+}
+html:not(.bastify-default-mode) .marketplace-tabBar-headerItemLink:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+}
+html:not(.bastify-default-mode) .marketplace-tabBar-active {
+  background: var(--spice-button) !important;
+  color: #ffffff !important;
+}
+
+/* Marketplace Header Controls (Sort, Search, Settings, Version Pill) */
+html:not(.bastify-default-mode) .marketplace-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: wrap !important;
+  gap: 12px !important;
+  padding: 12px 16px !important;
+  margin-bottom: 20px !important;
+  border-radius: 16px !important;
+  background: rgba(var(--spice-rgb-sidebar), 0.72) !important;
+  border: 1px solid var(--bastify-line) !important;
+  top: 66px !important;
+  z-index: 3 !important;
+}
+html:not(.bastify-default-mode) .marketplace-header__left,
+html:not(.bastify-default-mode) .marketplace-header__right {
+  display: flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+}
+
+html:not(.bastify-default-mode) .marketplace-header__label {
+  font-size: 11.5px !important;
+  text-transform: uppercase !important;
+  letter-spacing: 0.08em !important;
+  color: var(--spice-subtext) !important;
+  font-weight: 650 !important;
+  margin: 0 !important;
+}
+
+/* Marketplace Search Input (style input directly, keep wrapper clean) */
+html:not(.bastify-default-mode) .searchbar--bar__wrapper {
+  background: transparent !important;
+  border: none !important;
+  padding: 0 !important;
+  flex-grow: 0 !important;
+}
+html:not(.bastify-default-mode) .searchbar-bar {
+  height: 36px !important;
+  min-width: 210px !important;
+  background: rgba(var(--spice-rgb-sidebar), 0.65) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 999px !important;
+  padding: 0 16px !important;
+  color: #ffffff !important;
+  font-size: 13px !important;
+  transition: border-color 0.16s ease, background-color 0.16s ease !important;
+}
+html:not(.bastify-default-mode) .searchbar-bar:focus {
+  background: rgba(var(--spice-rgb-sidebar), 0.88) !important;
+  border-color: rgba(255, 255, 255, 0.44) !important;
+  outline: none !important;
+}
+html:not(.bastify-default-mode) .searchbar-bar::placeholder {
+  color: var(--spice-subtext) !important;
+}
+
+/* Marketplace Sort Dropdown & Icon Buttons */
+html:not(.bastify-default-mode) .Dropdown-control,
+html:not(.bastify-default-mode) .optionsMenu-dropBox {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 999px !important;
+  color: #ffffff !important;
+  height: 36px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 0 30px 0 14px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+}
+html:not(.bastify-default-mode) .Dropdown-control:hover,
+html:not(.bastify-default-mode) .optionsMenu-dropBox:hover {
+  background: rgba(255, 255, 255, 0.14) !important;
+  border-color: rgba(255, 255, 255, 0.28) !important;
+}
+html:not(.bastify-default-mode) .Dropdown-menu {
+  background: rgba(var(--spice-rgb-main), 0.98) !important;
+  border: 1px solid rgba(255, 255, 255, 0.18) !important;
+  border-radius: 14px !important;
+  padding: 6px !important;
+  margin-top: 6px !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5) !important;
+}
+html:not(.bastify-default-mode) .Dropdown-option {
+  border-radius: 8px !important;
+  color: var(--spice-subtext) !important;
+  padding: 8px 12px !important;
+}
+html:not(.bastify-default-mode) .Dropdown-option:hover,
+html:not(.bastify-default-mode) .Dropdown-option.is-selected {
+  background: rgba(var(--spice-rgb-selected-row), 0.22) !important;
+  color: #ffffff !important;
+}
+
+html:not(.bastify-default-mode) .marketplace-header-icon-button {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 50% !important;
+  color: #ffffff !important;
+  width: 36px !important;
+  height: 36px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+html:not(.bastify-default-mode) .marketplace-header-icon-button:hover {
+  background: rgba(255, 255, 255, 0.18) !important;
+}
+
+/* Version/Update button (#marketplace-update) uses a wide pill instead of a cramped circle */
+html:not(.bastify-default-mode) #marketplace-update.marketplace-header-icon-button {
+  width: auto !important;
+  height: 34px !important;
+  border-radius: 999px !important;
+  padding: 0 13px !important;
+  gap: 6px !important;
+  font-size: 12px !important;
+  font-weight: 650 !important;
+  color: var(--spice-button-active) !important;
+  background: rgba(var(--spice-rgb-button), 0.15) !important;
+  border-color: rgba(var(--spice-rgb-button-active), 0.35) !important;
+  white-space: nowrap !important;
+}
+html:not(.bastify-default-mode) #marketplace-update.marketplace-header-icon-button:hover {
+  background: rgba(var(--spice-rgb-button), 0.28) !important;
+  color: #ffffff !important;
+}
+
+/* Marketplace Section Heading */
+html:not(.bastify-default-mode) .marketplace-card-type-heading {
+  font-size: 20px !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.03em !important;
+  color: #ffffff !important;
+  margin: 22px 0 14px !important;
+}
+
+/* Marketplace Card Grid (Zero backdrop-filter for buttery 60fps scrolling) */
+html:not(.bastify-default-mode) .marketplace-grid {
+  gap: 18px !important;
+}
+
+html:not(.bastify-default-mode) .marketplace-grid .main-card-card {
+  background: rgba(255, 255, 255, 0.055) !important;
+  border: 1px solid rgba(255, 255, 255, 0.09) !important;
+  border-radius: 18px !important;
+  padding: 15px !important;
+  transition: background-color 0.16s ease, border-color 0.16s ease !important;
+}
+html:not(.bastify-default-mode) .marketplace-grid .main-card-card:hover {
+  background: rgba(255, 255, 255, 0.1) !important;
+  border-color: rgba(255, 255, 255, 0.22) !important;
+}
+
+/* Installed Card Highlight */
+html:not(.bastify-default-mode) .marketplace-grid .marketplace-card--installed {
+  background: rgba(var(--spice-rgb-selected-row), 0.14) !important;
+  border-color: rgba(var(--spice-rgb-button-active), 0.45) !important;
+}
+
+html:not(.bastify-default-mode) .marketplace-grid .main-card-imageContainer img {
+  border-radius: 12px !important;
+}
+
+html:not(.bastify-default-mode) .marketplace-card-desc {
+  color: var(--spice-subtext) !important;
+  font-size: 13px !important;
+  line-height: 1.45 !important;
+}
+
+/* Marketplace Tags */
+html:not(.bastify-default-mode) .marketplace-grid li.marketplace-card__tag,
+html:not(.bastify-default-mode) .marketplace-grid .marketplace-card__tags-more-btn {
+  background: rgba(var(--spice-rgb-selected-row), 0.18) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+  border-radius: 999px !important;
+  padding: 2px 10px !important;
+  font-size: 11px !important;
+  font-weight: 550 !important;
+}
+
+/* Marketplace Action Buttons & Toggles */
+html:not(.bastify-default-mode) .button-module__button___hf2qg_marketplace,
+html:not(.bastify-default-mode) .marketplace-installButton,
+html:not(.bastify-default-mode) .marketplace-add-snippet-btn {
+  background: var(--spice-button) !important;
+  color: #ffffff !important;
+  border-radius: 999px !important;
+  border: none !important;
+  transition: filter 0.16s ease !important;
+}
+html:not(.bastify-default-mode) .button-module__button___hf2qg_marketplace:hover,
+html:not(.bastify-default-mode) .marketplace-installButton:hover,
+html:not(.bastify-default-mode) .marketplace-add-snippet-btn:hover {
+  filter: brightness(1.1) !important;
+}
+
+html:not(.bastify-default-mode) .toggle-module__toggle-indicator-wrapper___6Lcp0_marketplace {
+  background-color: rgba(255, 255, 255, 0.18) !important;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+html:not(.bastify-default-mode) .toggle-module__toggle-input___ceLM4_marketplace:checked ~ .toggle-module__toggle-indicator-wrapper___6Lcp0_marketplace {
+  background-color: var(--spice-button) !important;
+  border-color: transparent;
+}
+html:not(.bastify-default-mode) .toggle-module__toggle-indicator___nCxwE_marketplace {
+  background: #ffffff !important;
+}
+
+/* Marketplace Settings & Custom CSS / README Modals */
+html:not(.bastify-default-mode) #marketplace-config-container .settings-heading {
+  border-bottom: 1px solid var(--bastify-line) !important;
+  padding-bottom: 8px !important;
+  margin-bottom: 10px !important;
+}
+html:not(.bastify-default-mode) #marketplace-add-snippet-container input,
+html:not(.bastify-default-mode) #marketplace-add-snippet-container textarea,
+html:not(.bastify-default-mode) .marketplace-code-editor {
+  background: rgba(var(--spice-rgb-sidebar), 0.72) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  border-radius: 12px !important;
+  padding: 10px 12px !important;
+  color: #ffffff !important;
+}
+html:not(.bastify-default-mode) #marketplace-readme {
+  color: var(--spice-text) !important;
+  line-height: 1.6 !important;
+}
+html:not(.bastify-default-mode) #marketplace-readme a {
+  color: var(--spice-button-active) !important;
+}
+html:not(.bastify-default-mode) #marketplace-readme pre,
+html:not(.bastify-default-mode) #marketplace-readme code {
+  background: rgba(var(--spice-rgb-sidebar), 0.74) !important;
+  border: 1px solid var(--bastify-line) !important;
+  border-radius: 10px !important;
+}
+
+/* ============================================================================
+   10. PURE CSS LIQUID GLASS (0% Lag / 60 FPS — Zero backdrop-filter!)
+   Toggleable in Adjust -> Liquid Glass (0% Lag)
+   Uses static GPU multi-layer Fresnel specular sheen + crisp glass rim edges
+   ============================================================================ */
+html:not(.bastify-default-mode).bastify-glass-blur .main-globalNav-searchContainer,
+html:not(.bastify-default-mode).bastify-glass-blur .main-globalNav-contentRight,
+html:not(.bastify-default-mode).bastify-glass-blur .main-entityHeader-topbarContentFadeIn {
+  background:
+    radial-gradient(ellipse 68% 58% at 16% 0%, rgba(255, 255, 255, 0.16) 0%, transparent 64%),
+    radial-gradient(ellipse 46% 50% at 88% 100%, rgba(var(--spice-rgb-button-active), 0.11) 0%, transparent 66%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.03) 36%, transparent 68%, rgba(255, 255, 255, 0.025) 100%),
+    rgba(var(--spice-rgb-sidebar), 0.84) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow:
+    0 14px 36px rgba(0, 0, 0, 0.46),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    inset 1px 0 0 rgba(255, 255, 255, 0.1),
+    inset -1px 0 0 rgba(255, 255, 255, 0.06) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html:not(.bastify-default-mode).bastify-glass-blur .ATzSlFakPhgCcp6m2wgQ,
+html:not(.bastify-default-mode).bastify-glass-blur .qGPO5O89umT0jc_uov5X > div,
+html:not(.bastify-default-mode).bastify-glass-blur #recent-searches-dropdown,
+html:not(.bastify-default-mode).bastify-glass-blur [data-testid="recent-searches-dropdown"] {
+  background:
+    radial-gradient(ellipse 75% 42% at 18% 0%, rgba(255, 255, 255, 0.12) 0%, transparent 65%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 32%, transparent 70%),
+    rgba(var(--spice-rgb-sidebar), 0.92) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow:
+    0 20px 48px rgba(0, 0, 0, 0.58),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.07) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html:not(.bastify-default-mode).bastify-glass-blur .Root__nav-bar,
+html:not(.bastify-default-mode).bastify-glass-blur #Desktop_PanelContainer_Id,
+html:not(.bastify-default-mode).bastify-glass-blur .Root__right-sidebar-collapsed.Root__right-sidebar-peek,
+html:not(.bastify-default-mode).bastify-glass-blur.bastify-non-home .fmJtSKRbaIwuGI4eOWBt:has(.main-trackList-trackList, [data-testid="playlist-tracklist"], [data-testid="track-list"], [role="grid"]),
+html:not(.bastify-default-mode).bastify-glass-blur.bastify-non-home .playlist-playlist-playlistContent:has(.main-trackList-trackList, [data-testid="playlist-tracklist"], [data-testid="track-list"], [role="grid"]),
+html:not(.bastify-default-mode).bastify-glass-blur.bastify-non-home .u9i__FHAyXJecXMPsrLQ:has(.main-trackList-trackList, [data-testid="track-list"], [role="grid"]),
+html:not(.bastify-default-mode).bastify-glass-blur.bastify-non-home .GECIboaMmkIqHDKwQ3vR:has(.main-trackList-trackList, [data-testid="track-list"], [role="grid"]),
+html:not(.bastify-default-mode).bastify-glass-blur.bastify-non-home .z0ow24AABLbFsQt7mYDF:has(.main-trackList-trackList, [data-testid="track-list"], [role="grid"]),
+html:not(.bastify-default-mode).bastify-glass-blur.bastify-non-home .ErNDIeqOIhQ9kGfrxqS_:has(.main-trackList-trackList, [data-testid="track-list"], [role="grid"]) {
+  background:
+    radial-gradient(ellipse 90% 34% at 18% 0%, rgba(255, 255, 255, 0.13) 0%, transparent 62%),
+    radial-gradient(ellipse 70% 28% at 86% 100%, rgba(var(--spice-rgb-button-active), 0.09) 0%, transparent 66%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 24%, transparent 65%, rgba(255, 255, 255, 0.02) 100%),
+    rgba(var(--spice-rgb-sidebar), 0.86) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  box-shadow:
+    0 16px 42px rgba(0, 0, 0, 0.48),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.07),
+    inset 1px 0 0 rgba(255, 255, 255, 0.09),
+    inset -1px 0 0 rgba(255, 255, 255, 0.05) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html:not(.bastify-default-mode).bastify-glass-blur .main-nowPlayingView-headerContainer,
+html:not(.bastify-default-mode).bastify-glass-blur .main-nowPlayingView-headerContainerV2 {
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, transparent 100%),
+    rgba(var(--spice-rgb-sidebar), 0.94) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html:not(.bastify-default-mode).bastify-glass-blur .main-nowPlayingBar-container,
+html:not(.bastify-default-mode).bastify-glass-blur .bastify-dock-pod {
+  background:
+    radial-gradient(ellipse 56% 70% at 14% 0%, rgba(255, 255, 255, 0.16) 0%, transparent 64%),
+    radial-gradient(ellipse 42% 60% at 88% 100%, rgba(var(--spice-rgb-button-active), 0.12) 0%, transparent 66%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.03) 34%, transparent 68%, rgba(255, 255, 255, 0.025) 100%),
+    rgba(var(--spice-rgb-player), 0.86) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow:
+    0 16px 42px rgba(0, 0, 0, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.36),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    inset 1px 0 0 rgba(255, 255, 255, 0.1),
+    inset -1px 0 0 rgba(255, 255, 255, 0.06) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html:not(.bastify-default-mode).bastify-glass-blur #context-menu ul,
+html:not(.bastify-default-mode).bastify-glass-blur .main-contextMenu-menu,
+html:not(.bastify-default-mode).bastify-glass-blur [role="menu"],
+html:not(.bastify-default-mode).bastify-glass-blur [data-tippy-root] div:has(> div input):has([role="menu"]),
+html:not(.bastify-default-mode).bastify-glass-blur #context-menu div:has(> div input):has([role="menu"]),
+html:not(.bastify-default-mode).bastify-glass-blur .Dropdown-menu,
+html:not(.bastify-default-mode).bastify-glass-blur .GenericModal,
+html:not(.bastify-default-mode).bastify-glass-blur .main-trackCreditsModal-container,
+html:not(.bastify-default-mode).bastify-glass-blur .main-playlistEditDetailsModal-container {
+  background:
+    radial-gradient(ellipse 75% 45% at 16% 0%, rgba(255, 255, 255, 0.12) 0%, transparent 64%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.02) 34%, transparent 72%),
+    rgba(var(--spice-rgb-main), 0.94) !important;
+  border: 1px solid rgba(255, 255, 255, 0.24) !important;
+  box-shadow:
+    0 18px 46px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.32),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.07) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html:not(.bastify-default-mode).bastify-glass-blur [data-tippy-root] div:has(> div input) [role="menu"],
+html:not(.bastify-default-mode).bastify-glass-blur #context-menu div:has(> div input) [role="menu"],
+html:not(.bastify-default-mode).bastify-glass-blur [role="menu"] [role="menu"] {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}

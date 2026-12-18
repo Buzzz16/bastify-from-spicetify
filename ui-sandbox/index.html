@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bastify UI Sandbox — Salinan UI Spotify & Inspector Komponen</title>
+  <link rel="stylesheet" href="style.css" />
+  <style id="bastify-live-user-css"></style>
+</head>
+<body class="inspector-active">
+  <div class="sandbox-shell">
+
+    <!-- ====================================================================
+         SPOTIFY DESKTOP UI REPLICA
+         ==================================================================== -->
+    <div class="spotify-viewport">
+      <div class="Root__top-container" id="rootTopContainer" data-component="root-top-container">
+
+        <!-- 1. GLOBAL NAV BAR (.Root__globalNav) -->
+        <header class="Root__globalNav" data-component="global-nav">
+          <div class="globalNav-left">
+            <button class="spotify-logo-btn" title="Spotify" data-component="spotify-logo" onclick="switchView('home')">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.59 14.42a.62.62 0 0 1-.86.2c-2.36-1.44-5.33-1.77-8.83-.97a.62.62 0 1 1-.28-1.22c3.83-.87 7.12-.5 9.77 1.13.3.18.39.56.2.86zm1.22-2.72a.78.78 0 0 1-1.07.26c-2.7-1.66-6.82-2.14-10.02-1.17a.78.78 0 1 1-.45-1.5c3.65-1.1 8.19-.57 11.28 1.33.37.23.48.71.26 1.08zm.1-2.83C14.68 8.95 9.37 8.78 6.3 9.71a.94.94 0 0 1-.55-1.8c3.52-1.07 9.4-.86 13.1 1.34a.94.94 0 0 1-.94 1.62z"/>
+              </svg>
+            </button>
+            <div class="main-globalNav-historyButtons" data-component="history-buttons">
+              <button class="main-topBar-button" title="Kembali" onclick="switchView('home')">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M11.03.47a.75.75 0 0 1 0 1.06L4.56 8l6.47 6.47a.75.75 0 1 1-1.06 1.06L2.44 8 9.97.47a.75.75 0 0 1 1.06 0z"/></svg>
+              </button>
+              <button class="main-topBar-button" title="Maju" onclick="switchView('playlist')">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M4.97.47a.75.75 0 0 0 0 1.06L11.44 8l-6.47 6.47a.75.75 0 1 0 1.06 1.06L13.56 8 6.03.47a.75.75 0 0 0-1.06 0z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="globalNav-center">
+            <button class="main-globalNav-homeButton active" id="navHomeBtn" title="Home" data-component="home-button" onclick="switchView('home')">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 1.515a3 3 0 0 0-3 0L3 5.845a2 2 0 0 0-1 1.732V21a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1v-6h4v6a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V7.577a2 2 0 0 0-1-1.732l-7.5-4.33z"/></svg>
+            </button>
+            <div class="main-globalNav-searchInputContainer" data-component="search-bar" onclick="switchView('search')">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="color:var(--spice-subtext)">
+                <circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>
+              </svg>
+              <input type="text" placeholder="What do you want to play?" aria-label="Search" />
+              <button class="main-globalNav-browseButtonWrapper" title="Browse" data-component="browse-button">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 0h6v6h-6v-6z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="main-globalNav-contentRight" data-component="global-nav-right">
+            <button class="main-topBar-UpgradeButton" data-component="upgrade-button">Explore Premium</button>
+            <button class="main-topBar-button" title="What's New" data-component="notifications-button">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5a4 4 0 0 0-4 4v3.27a.75.75 0 0 1-.1.373L2.255 12h11.49L12.1 9.142a.75.75 0 0 1-.1-.374V5.5a4 4 0 0 0-4-4zm-5.5 4a5.5 5.5 0 0 1 11 0v3.067l2.193 3.809a.75.75 0 0 1-.65 1.124H10.5a2.5 2.5 0 0 1-5 0H.957a.75.75 0 0 1-.65-1.124L2.5 8.567V5.5z"/></svg>
+            </button>
+            <button class="main-topBar-button" title="Friend Activity" data-component="friend-activity-btn" onclick="toggleRightSidebar('friends')">
+              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M5.5 7.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zm5.5 0a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM1 13.5C1 11 3 9.5 5.5 9.5S10 11 10 13.5V14H1v-.5zm10 .5v-.5c0-1.1-.37-2.06-1-2.8.32-.13.66-.2 1-.2 2.07 0 4 1.16 4 3v.5h-4z"/></svg>
+            </button>
+            <button class="main-userWidget-box" title="Profile" data-component="user-profile" onclick="openDemoContextMenu(event)">
+              <div class="main-userWidget-avatar">B</div>
+            </button>
+          </div>
+        </header>
+
+        <!-- 2. LEFT SIDEBAR — YOUR LIBRARY (.Root__nav-bar) -->
+        <aside class="Root__nav-bar" data-component="left-sidebar">
+          <div class="main-yourLibraryX-header" data-component="library-header">
+            <button class="main-yourLibraryX-collapseButton" onclick="toggleLeftSidebar()" title="Collapse / Expand Your Library">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M3 22a1 1 0 0 1-1-1V3a1 1 0 0 1 2 0v18a1 1 0 0 1-1 1zM15.5 2.134A1 1 0 0 0 14 3v18a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1V6.464a1 1 0 0 0-.5-.866l-6-3.464zM9 2a1 1 0 0 0-1 1v18a1 1 0 1 0 2 0V3a1 1 0 0 0-1-1z"/></svg>
+              <span class="collapse-label">Your Library</span>
+            </button>
+            <div class="main-yourLibraryX-headerActions">
+              <button class="main-yourLibraryX-createButton" title="Create playlist or folder" data-component="library-create-btn">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M15.25 8a.75.75 0 0 1-.75.75H8.75v5.75a.75.75 0 0 1-1.5 0V8.75H1.5a.75.75 0 0 1 0-1.5h5.75V1.5a.75.75 0 0 1 1.5 0v5.75h5.75a.75.75 0 0 1 .75.75z"/></svg>
+              </button>
+              <button class="main-yourLibraryX-createButton" title="Show more" onclick="toggleLeftSidebar()">
+                <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M7.19 1A.749.749 0 0 1 8.47.47L16 7.99l-7.53 7.521a.75.75 0 0 1-1.234-.815.75.75 0 0 1 .174-.243l5.72-5.714H.75a.75.75 0 1 1 0-1.498h12.38L7.41 1.529a.749.749 0 0 1-.22-.53z"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="main-yourLibraryX-filterArea" data-component="library-filters">
+            <button class="chip-pill active">Playlists</button>
+            <button class="chip-pill">Artists</button>
+            <button class="chip-pill">Albums</button>
+            <button class="chip-pill">Podcasts</button>
+          </div>
+
+          <div class="main-yourLibraryX-searchSortBar" data-component="library-search-sort">
+            <span style="display:flex;align-items:center;gap:6px;">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              Search in library
+            </span>
+            <span>Recents ☰</span>
+          </div>
+
+          <div class="main-yourLibraryX-listContainer" data-component="library-list">
+            <div class="main-yourLibraryX-listItem active" data-component="library-item" onclick="switchView('playlist')">
+              <div class="library-thumb" style="background:linear-gradient(135deg,#450af5,#c4efd9)">♥</div>
+              <div class="library-meta">
+                <div class="library-title playing">Liked Songs</div>
+                <div class="library-sub">Playlist • 428 songs</div>
+              </div>
+            </div>
+            <div class="main-yourLibraryX-listItem" data-component="library-item" onclick="switchView('playlist')">
+              <div class="library-thumb" style="background:linear-gradient(135deg,#1db954,#0d9488)">⚡</div>
+              <div class="library-meta">
+                <div class="library-title">Deep Coding Focus</div>
+                <div class="library-sub">Playlist • Bastify</div>
+              </div>
+            </div>
+            <div class="main-yourLibraryX-listItem" data-component="library-item" onclick="switchView('playlist')">
+              <div class="library-thumb" style="background:linear-gradient(135deg,#f97316,#db2777)">🌙</div>
+              <div class="library-meta">
+                <div class="library-title">Late Night Lo-Fi</div>
+                <div class="library-sub">Playlist • 86 songs</div>
+              </div>
+            </div>
+            <div class="main-yourLibraryX-listItem" data-component="library-item" onclick="switchView('playlist')">
+              <div class="library-thumb round" style="background:linear-gradient(135deg,#6366f1,#a855f7)">DP</div>
+              <div class="library-meta">
+                <div class="library-title">Daft Punk</div>
+                <div class="library-sub">Artist</div>
+              </div>
+            </div>
+            <div class="main-yourLibraryX-listItem" data-component="library-item" onclick="switchView('playlist')">
+              <div class="library-thumb" style="background:linear-gradient(135deg,#0ea5e9,#1e3a8a)">SYN</div>
+              <div class="library-meta">
+                <div class="library-title">Synthwave Nightdrive</div>
+                <div class="library-sub">Playlist • 112 songs</div>
+              </div>
+            </div>
+            <div class="main-yourLibraryX-listItem" data-component="library-item" onclick="switchView('playlist')">
+              <div class="library-thumb round" style="background:linear-gradient(135deg,#ec4899,#8b5cf6)">NJ</div>
+              <div class="library-meta">
+                <div class="library-title">Nujabes</div>
+                <div class="library-sub">Artist</div>
+              </div>
+            </div>
+            <div class="main-yourLibraryX-listItem" data-component="library-item" onclick="switchView('playlist')">
+              <div class="library-thumb" style="background:linear-gradient(135deg,#eab308,#dc2626)">IND</div>
+              <div class="library-meta">
+                <div class="library-title">Indie Indonesia Hits</div>
+                <div class="library-sub">Playlist • 64 songs</div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- 3. MAIN VIEW (.Root__main-view) -->
+        <main class="Root__main-view" data-component="main-view">
+
+          <!-- PAGE A: HOME VIEW -->
+          <section class="view-page active" id="view-home">
+            <div class="main-home-homeHeader" data-component="home-header-gradient"></div>
+            <div class="main-view-container">
+              <!-- Sticky Filter Chips -->
+              <div class="main-home-filterChipsContainer" data-component="home-filter-chips">
+                <button class="chip-pill active">All</button>
+                <button class="chip-pill">Music</button>
+                <button class="chip-pill">Podcasts</button>
+                <button class="chip-pill" style="margin-left:auto;border:1px dashed rgba(var(--spice-rgb-text),0.25);" onclick="switchView('playlist')">Buka Contoh Playlist →</button>
+              </div>
+
+              <!-- Quick Picks / Shortcuts Grid -->
+              <div class="view-homeShortcutsGrid-grid" data-component="home-shortcuts-grid">
+                <div class="view-homeShortcutsGrid-shortcut" data-component="home-shortcut-card" onclick="switchView('playlist')">
+                  <div class="shortcut-art" style="background:linear-gradient(135deg,#450af5,#c4efd9)">♥</div>
+                  <div class="shortcut-title">Liked Songs</div>
+                  <button class="shortcut-play-btn" title="Play">▶</button>
+                </div>
+                <div class="view-homeShortcutsGrid-shortcut" data-component="home-shortcut-card" onclick="switchView('playlist')">
+                  <div class="shortcut-art" style="background:linear-gradient(135deg,#1db954,#0d9488)">⚡</div>
+                  <div class="shortcut-title">Deep Coding Focus</div>
+                  <button class="shortcut-play-btn" title="Play">▶</button>
+                </div>
+                <div class="view-homeShortcutsGrid-shortcut" data-component="home-shortcut-card" onclick="switchView('playlist')">
+                  <div class="shortcut-art" style="background:linear-gradient(135deg,#f97316,#db2777)">🌙</div>
+                  <div class="shortcut-title">Late Night Lo-Fi</div>
+                  <button class="shortcut-play-btn" title="Play">▶</button>
+                </div>
+                <div class="view-homeShortcutsGrid-shortcut" data-component="home-shortcut-card" onclick="switchView('playlist')">
+                  <div class="shortcut-art" style="background:linear-gradient(135deg,#0ea5e9,#1e3a8a)">DM</div>
+                  <div class="shortcut-title">Daily Mix 1</div>
+                  <button class="shortcut-play-btn" title="Play">▶</button>
+                </div>
+                <div class="view-homeShortcutsGrid-shortcut" data-component="home-shortcut-card" onclick="switchView('playlist')">
+                  <div class="shortcut-art" style="background:linear-gradient(135deg,#8b5cf6,#ec4899)">DW</div>
+                  <div class="shortcut-title">Discover Weekly</div>
+                  <button class="shortcut-play-btn" title="Play">▶</button>
+                </div>
+                <div class="view-homeShortcutsGrid-shortcut" data-component="home-shortcut-card" onclick="switchView('playlist')">
+                  <div class="shortcut-art" style="background:linear-gradient(135deg,#eab308,#dc2626)">RR</div>
+                  <div class="shortcut-title">Release Radar</div>
+                  <button class="shortcut-play-btn" title="Play">▶</button>
+                </div>
+              </div>
+
+              <!-- Shelf 1: Made For You -->
+              <div class="main-shelf-shelf" data-component="home-shelf">
+                <div class="main-shelf-header">
+                  <h2 class="main-shelf-title">Made For You</h2>
+                  <a href="javascript:void(0)" class="main-shelf-seeAll">Show all</a>
+                </div>
+                <div class="main-gridContainer-gridContainer">
+                  <div class="main-card-card" data-component="spotify-card" onclick="switchView('playlist')">
+                    <div class="main-card-imageContainer" style="background:linear-gradient(135deg,#1db954,#064e3b)">
+                      01
+                      <button class="main-playButton-PlayButton" data-component="card-play-button">▶</button>
+                    </div>
+                    <div class="main-card-cardTitle">Daily Mix 1</div>
+                    <div class="main-card-cardMetadata">Nujabes, Uyama Hiroto, J Dilla and more</div>
+                  </div>
+                  <div class="main-card-card" data-component="spotify-card" onclick="switchView('playlist')">
+                    <div class="main-card-imageContainer" style="background:linear-gradient(135deg,#2563eb,#1e1b4b)">
+                      02
+                      <button class="main-playButton-PlayButton" data-component="card-play-button">▶</button>
+                    </div>
+                    <div class="main-card-cardTitle">Daily Mix 2</div>
+                    <div class="main-card-cardMetadata">Daft Punk, Justice, Kavinsky and more</div>
+                  </div>
+                  <div class="main-card-card" data-component="spotify-card" onclick="switchView('playlist')">
+                    <div class="main-card-imageContainer" style="background:linear-gradient(135deg,#9333ea,#be185d)">
+                      DW
+                      <button class="main-playButton-PlayButton" data-component="card-play-button">▶</button>
+                    </div>
+                    <div class="main-card-cardTitle">Discover Weekly</div>
+                    <div class="main-card-cardMetadata">Your weekly mixtape of fresh music.</div>
+                  </div>
+                  <div class="main-card-card" data-component="spotify-card" onclick="switchView('playlist')">
+                    <div class="main-card-imageContainer" style="background:linear-gradient(135deg,#ea580c,#7c2d12)">
+                      RR
+                      <button class="main-playButton-PlayButton" data-component="card-play-button">▶</button>
+                    </div>
+                    <div class="main-card-cardTitle">Release Radar</div>
+                    <div class="main-card-cardMetadata">Catch all the latest music from artists you follow.</div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Shelf 2: Your Favorite Artists -->
+              <div class="main-shelf-shelf" data-component="home-shelf">
+                <div class="main-shelf-header">
+                  <h2 class="main-shelf-title">Your favorite artists</h2>
+                  <a href="javascript:void(0)" class="main-shelf-seeAll">Show all</a>
+                </div>
+                <div class="main-gridContainer-gridContainer">
+                  <div class="main-card-card" data-component="spotify-card">
+                    <div class="main-card-imageContainer circle" style="background:linear-gradient(135deg,#6366f1,#312e81)">
+                      DP
+                      <button class="main-playButton-PlayButton" data-component="card-play-button">▶</button>
+                    </div>
+                    <div class="main-card-cardTitle">Daft Punk</div>
+                    <div class="main-card-cardMetadata">Artist</div>
+                  </div>
+                  <div class="main-card-card" data-component="spotify-card">
+                    <div class="main-card-imageContainer circle" style="background:linear-gradient(135deg,#ec4899,#831843)">
+                      NJ
+                      <button class="main-playButton-PlayButton" data-component="card-play-button">▶</button>
+                    </div>
+                    <div class="main-card-cardTitle">Nujabes</div>
+                    <div class="main-card-cardMetadata">Artist</div>
+                  </div>
+                  <div class="main-card-card" data-component="spotify-card">
+                    <div class="main-card-imageContainer circle" style="background:linear-gradient(135deg,#14b8a6,#115e59)">
+                      TY
+                      <button class="main-playButton-PlayButton" data-component="card-play-button">▶</button>
+                    </div>
+                    <div class="main-card-cardTitle">Tycho</div>
+                    <div class="main-card-cardMetadata">Artist</div>
+                  </div>
+                  <div class="main-card-card" data-component="spotify-card">
+                    <div class="main-card-imageContainer circle" style="background:linear-gradient(135deg,#f59e0b,#92400e)">
+                      HND
+                      <button class="main-playButton-PlayButton" data-component="card-play-button">▶</button>
+                    </div>
+                    <div class="main-card-cardTitle">Hindia</div>
+                    <div class="main-card-cardMetadata">Artist</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PAGE B: PLAYLIST VIEW -->
+          <section class="view-page" id="view-playlist">
+            <div class="main-entityHeader-container" data-component="entity-header">
+              <div class="main-entityHeader-cover">⚡</div>
+              <div class="main-entityHeader-meta">
+                <div class="main-entityHeader-type">Public Playlist</div>
+                <h1 class="main-entityHeader-title">Deep Coding Focus</h1>
+                <div class="main-entityHeader-subtitle">
+                  <strong style="color:var(--spice-text)">Bastify</strong> • 48 songs, 3 hr 12 min
+                </div>
+              </div>
+            </div>
+
+            <div class="main-actionBar-ActionBar" data-component="action-bar">
+              <button class="action-play-big" data-component="action-play-btn" title="Play">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M7.05 3.606 20.54 11.39a.7.7 0 0 1 0 1.212L7.05 20.394A.7.7 0 0 1 6 19.788V4.212a.7.7 0 0 1 1.05-.606z"/></svg>
+              </button>
+              <button class="action-icon-btn" title="Shuffle">⇄</button>
+              <button class="action-icon-btn" title="Download">↓</button>
+              <button class="action-icon-btn" title="More options (Context Menu)" onclick="openDemoContextMenu(event)">•••</button>
+              <button class="chip-pill" style="margin-left:auto;" onclick="switchView('home')">← Kembali ke Home</button>
+            </div>
+
+            <div class="main-trackList-trackList" data-component="tracklist">
+              <div class="main-trackList-headerRow" data-component="tracklist-header">
+                <div>#</div>
+                <div>Title</div>
+                <div>Album</div>
+                <div>Date added</div>
+                <div style="text-align:right">⏱</div>
+              </div>
+
+              <div class="main-trackList-trackListRow active" data-component="tracklist-row">
+                <div style="color:var(--spice-button);font-weight:700">▶</div>
+                <div class="track-main">
+                  <div class="track-cover" style="background:linear-gradient(135deg,#1db954,#0f766e)">AR</div>
+                  <div style="min-width:0">
+                    <div class="track-name">Aruarian Dance</div>
+                    <div class="track-artist">Nujabes</div>
+                  </div>
+                </div>
+                <div class="track-col-sub">Samurai Champloo Music Record</div>
+                <div class="track-col-sub">2 days ago</div>
+                <div class="track-col-dur">4:10</div>
+              </div>
+
+              <div class="main-trackList-trackListRow" data-component="tracklist-row">
+                <div style="color:var(--spice-subtext)">2</div>
+                <div class="track-main">
+                  <div class="track-cover" style="background:linear-gradient(135deg,#6366f1,#3b82f6)">VR</div>
+                  <div style="min-width:0">
+                    <div class="track-name">Veridis Quo</div>
+                    <div class="track-artist">Daft Punk</div>
+                  </div>
+                </div>
+                <div class="track-col-sub">Discovery</div>
+                <div class="track-col-sub">1 week ago</div>
+                <div class="track-col-dur">5:45</div>
+              </div>
+
+              <div class="main-trackList-trackListRow" data-component="tracklist-row">
+                <div style="color:var(--spice-subtext)">3</div>
+                <div class="track-main">
+                  <div class="track-cover" style="background:linear-gradient(135deg,#f59e0b,#ef4444)">AW</div>
+                  <div style="min-width:0">
+                    <div class="track-name">Awake</div>
+                    <div class="track-artist">Tycho</div>
+                  </div>
+                </div>
+                <div class="track-col-sub">Awake</div>
+                <div class="track-col-sub">2 weeks ago</div>
+                <div class="track-col-dur">4:43</div>
+              </div>
+
+              <div class="main-trackList-trackListRow" data-component="tracklist-row">
+                <div style="color:var(--spice-subtext)">4</div>
+                <div class="track-main">
+                  <div class="track-cover" style="background:linear-gradient(135deg,#ec4899,#8b5cf6)">NC</div>
+                  <div style="min-width:0">
+                    <div class="track-name">Nightcall</div>
+                    <div class="track-artist">Kavinsky</div>
+                  </div>
+                </div>
+                <div class="track-col-sub">OutRun</div>
+                <div class="track-col-sub">1 month ago</div>
+                <div class="track-col-dur">4:18</div>
+              </div>
+
+              <div class="main-trackList-trackListRow" data-component="tracklist-row">
+                <div style="color:var(--spice-subtext)">5</div>
+                <div class="track-main">
+                  <div class="track-cover" style="background:linear-gradient(135deg,#14b8a6,#0369a1)">FT</div>
+                  <div style="min-width:0">
+                    <div class="track-name">Feather (feat. Cise Starr & Akin)</div>
+                    <div class="track-artist">Nujabes</div>
+                  </div>
+                </div>
+                <div class="track-col-sub">Modal Soul</div>
+                <div class="track-col-sub">2 months ago</div>
+                <div class="track-col-dur">2:55</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- PAGE C: SEARCH / BROWSE VIEW -->
+          <section class="view-page" id="view-search">
+            <div class="main-view-container">
+              <div class="main-shelf-header">
+                <h2 class="main-shelf-title">Browse all</h2>
+                <button class="chip-pill" onclick="switchView('home')">← Kembali ke Home</button>
+              </div>
+              <div class="search-browse-grid" data-component="search-browse-grid">
+                <div class="search-category-card" style="background:#dc148c">Music</div>
+                <div class="search-category-card" style="background:#006450">Podcasts</div>
+                <div class="search-category-card" style="background:#8400e7">Live Events</div>
+                <div class="search-category-card" style="background:#1e3264">Made For You</div>
+                <div class="search-category-card" style="background:#e8115b">New Releases</div>
+                <div class="search-category-card" style="background:#148a08">Pop</div>
+                <div class="search-category-card" style="background:#bc5900">Hip-Hop</div>
+                <div class="search-category-card" style="background:#e91429">Rock</div>
+                <div class="search-category-card" style="background:#0d73ec">Focus & Study</div>
+                <div class="search-category-card" style="background:#503750">Electronic</div>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <!-- 4. RIGHT SIDEBAR (.Root__right-sidebar) -->
+        <aside class="Root__right-sidebar" id="rightSidebar" data-component="right-sidebar">
+          <div class="right-sidebar-header">
+            <div class="right-sidebar-tabs">
+              <button class="chip-pill active" id="tabNowPlayingBtn" onclick="switchRightTab('nowplaying')">Now Playing</button>
+              <button class="chip-pill" id="tabFriendsBtn" onclick="switchRightTab('friends')">Friends</button>
+            </div>
+            <button class="main-yourLibraryX-createButton" title="Close" onclick="toggleRightSidebar()">✕</button>
+          </div>
+
+          <div id="rightTabNowPlaying">
+            <div class="now-playing-big-art" data-component="npv-artwork">🎧</div>
+            <div style="margin: 12px 0;">
+              <div style="font-size:18px;font-weight:800;">Aruarian Dance</div>
+              <div style="font-size:13px;color:var(--spice-subtext);margin-top:2px;">Nujabes</div>
+            </div>
+            <div class="now-playing-card-box" data-component="npv-about-artist" style="margin-bottom:12px;">
+              <h4>About the artist</h4>
+              <p><strong style="color:var(--spice-text)">Nujabes</strong> — 3,920,411 monthly listeners. Japanese record producer, audio engineer, DJ and composer known for atmospheric hip-hop & jazz beats.</p>
+            </div>
+            <div class="now-playing-card-box" data-component="npv-next-queue">
+              <h4>Next in queue</h4>
+              <div style="display:flex;align-items:center;gap:10px;margin-top:8px;">
+                <div class="track-cover" style="width:36px;height:36px;background:linear-gradient(135deg,#6366f1,#3b82f6)">VR</div>
+                <div>
+                  <div style="font-size:13px;font-weight:600;">Veridis Quo</div>
+                  <div style="font-size:11px;color:var(--spice-subtext);">Daft Punk</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="rightTabFriends" style="display:none;">
+            <div class="main-buddyFeed-buddyFeed" data-component="buddy-feed">
+              <div class="main-buddyFeed-item">
+                <div class="buddy-avatar" style="background:#2563eb">AK</div>
+                <div style="min-width:0;flex:1">
+                  <div style="font-size:13px;font-weight:600">Andi Kurnia</div>
+                  <div style="font-size:11px;color:var(--spice-subtext)">Nightcall • Kavinsky</div>
+                </div>
+              </div>
+              <div class="main-buddyFeed-item">
+                <div class="buddy-avatar" style="background:#db2777">SR</div>
+                <div style="min-width:0;flex:1">
+                  <div style="font-size:13px;font-weight:600">Salsa R.</div>
+                  <div style="font-size:11px;color:var(--spice-subtext)">Secukupnya • Hindia</div>
+                </div>
+              </div>
+              <div class="main-buddyFeed-item">
+                <div class="buddy-avatar" style="background:#0d9488">RF</div>
+                <div style="min-width:0;flex:1">
+                  <div style="font-size:13px;font-weight:600">Rafi F.</div>
+                  <div style="font-size:11px;color:var(--spice-subtext)">Awake • Tycho</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </aside>
+
+        <!-- 5. NOW PLAYING BAR (.Root__now-playing-bar) -->
+        <footer class="Root__now-playing-bar" data-component="now-playing-bar">
+          <div class="main-nowPlayingBar-container">
+            <!-- Left: Track Widget -->
+            <div class="main-nowPlayingWidget-nowPlaying" data-component="now-playing-widget">
+              <div class="main-nowPlayingWidget-coverArt">🎧</div>
+              <div class="nowPlaying-trackInfo">
+                <div class="nowPlaying-trackName">Aruarian Dance</div>
+                <div class="nowPlaying-artistName">Nujabes</div>
+              </div>
+              <button class="ctrl-btn active" title="Liked" style="margin-left:4px;">♥</button>
+            </div>
+
+            <!-- Center: Playback Controls + Progress Bar -->
+            <div class="main-nowPlayingBar-center" data-component="player-controls-area">
+              <div class="player-controls__buttons" data-component="player-controls-buttons">
+                <button class="ctrl-btn active" title="Shuffle">⇄</button>
+                <button class="ctrl-btn" title="Previous">⏮</button>
+                <button class="ctrl-play-circle" id="playPauseBtn" title="Play / Pause" onclick="togglePlayState()">⏸</button>
+                <button class="ctrl-btn" title="Next">⏭</button>
+                <button class="ctrl-btn" title="Repeat">↻</button>
+              </div>
+              <div class="playback-bar" data-component="playback-bar">
+                <span class="playback-bar__progress-time-elapsed">1:34</span>
+                <div class="progress-track" onclick="scrubProgress(event)">
+                  <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <span class="playback-bar__progress-time-elapsed">4:10</span>
+              </div>
+            </div>
+
+            <!-- Right: Extra Controls + Volume -->
+            <div class="main-nowPlayingBar-extraControls" data-component="extra-controls">
+              <button class="ctrl-btn active" title="Now Playing View" onclick="toggleRightSidebar('nowplaying')">▣</button>
+              <button class="ctrl-btn" title="Lyrics">🎤</button>
+              <button class="ctrl-btn" title="Queue">☰</button>
+              <button class="ctrl-btn" title="Connect to a device">💻</button>
+              <button class="ctrl-btn" title="Volume">🔊</button>
+              <div class="volume-bar" data-component="volume-bar" onclick="scrubVolume(event)">
+                <div class="volume-fill" id="volumeFill"></div>
+              </div>
+              <button class="ctrl-btn" title="Fullscreen">⛶</button>
+            </div>
+          </div>
+        </footer>
+      </div>
+
+      <!-- Demo Context Menu (.main-contextMenu-menu) -->
+      <div class="main-contextMenu-menu" id="demoContextMenu" data-component="context-menu">
+        <button class="main-contextMenu-menuItemButton">Add to queue</button>
+        <button class="main-contextMenu-menuItemButton">Go to song radio</button>
+        <div class="main-contextMenu-divider"></div>
+        <button class="main-contextMenu-menuItemButton">Add to playlist <span>▸</span></button>
+        <button class="main-contextMenu-menuItemButton">Share <span>▸</span></button>
+        <div class="main-contextMenu-divider"></div>
+        <button class="main-contextMenu-menuItemButton" onclick="closeDemoContextMenu()">Tutup menu</button>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         BASTIFY INSPECTOR DRAWER
+         ==================================================================== -->
+    <aside class="inspector-drawer" id="inspectorDrawer">
+      <div class="insp-header">
+        <div class="insp-brand">
+          <span>🔍 Bastify UI Inspector</span>
+          <span class="insp-badge">Spotify Replica</span>
+        </div>
+        <button class="insp-btn" onclick="toggleDrawer(false)" title="Sembunyikan panel">✕</button>
+      </div>
+
+      <div class="insp-mode-bar">
+        <button class="insp-toggle-btn active" id="inspectorModeBtn" onclick="toggleInspectorMode()">
+          <span>🎯</span> Mode Inspeksi: ON <span style="opacity:.65">(I)</span>
+        </button>
+        <button class="insp-btn" onclick="openDemoContextMenuCenter()" title="Tampilkan contoh Context Menu untuk diinspeksi">Menu</button>
+      </div>
+
+      <div class="insp-tabs">
+        <button class="insp-tab active" data-tab="detail" onclick="switchInspectorTab('detail')">Detail</button>
+        <button class="insp-tab" data-tab="catalog" onclick="switchInspectorTab('catalog')">Peta (<span id="catalogCount">0</span>)</button>
+        <button class="insp-tab" data-tab="theme" onclick="switchInspectorTab('theme')">Tema & CSS</button>
+      </div>
+
+      <div class="insp-body">
+        <!-- TAB 1: DETAIL KOMPONEN -->
+        <div class="insp-pane active" id="pane-detail">
+          <div class="insp-card">
+            <div class="insp-label">Komponen Terpilih</div>
+            <div class="insp-title" id="detTitle">Klik komponen di UI Spotify</div>
+            <div class="insp-desc" id="detDesc">
+              Arahkan kursor ke bagian mana pun di UI Spotify (kiri) saat <strong>Mode Inspeksi ON</strong>, lalu klik untuk melihat nama komponen, CSS selector asli Spotify/Bastify, dan variabel warna <code>--spice-*</code> yang mengaturnya.
+            </div>
+          </div>
+
+          <div class="insp-card" id="detMetaCard" style="display:none;">
+            <div class="insp-label">Zona Layout</div>
+            <div id="detZone" style="font-size:12px;color:#f8fafc;margin-bottom:10px;"></div>
+
+            <div class="insp-label">Selector CSS Asli (Bastify / Spicetify)</div>
+            <div id="detSelectors" style="margin-bottom:10px;"></div>
+
+            <div class="insp-label">Variabel Warna (--spice-*) yang Berpengaruh</div>
+            <div id="detVars" style="margin-bottom:10px;"></div>
+
+            <div class="insp-label" style="display:flex;justify-content:space-between;align-items:center;">
+              <span>Template Snippet untuk user.css</span>
+              <button class="insp-btn primary" onclick="copySelectedSnippet()">Copy CSS</button>
+            </div>
+            <pre class="code-block" id="detSnippet"></pre>
+          </div>
+
+          <div class="insp-card">
+            <div class="insp-label">Tips Cepat</div>
+            <div class="insp-desc">
+              • Tekan tombol <strong>I</strong> untuk ON/OFF Mode Inspeksi (saat OFF, kamu bisa klik normal untuk pindah halaman Home / Playlist / Search).<br/>
+              • Klik tab <strong>Peta</strong> untuk melihat daftar lengkap semua komponen Spotify.<br/>
+              • Klik tab <strong>Tema & CSS</strong> untuk langsung tes warna <code>color.ini</code> & <code>user.css</code> secara live!
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: PETA KOMPONEN (CATALOG) -->
+        <div class="insp-pane" id="pane-catalog">
+          <input type="text" class="catalog-search" id="catalogSearch" placeholder="Cari komponen atau class (misal: sidebar, card, player)..." oninput="renderCatalog()" />
+          <div id="catalogList"></div>
+        </div>
+
+        <!-- TAB 3: LIVE THEME & CSS PLAYGROUND -->
+        <div class="insp-pane" id="pane-theme">
+          <div class="insp-label">Preset Tema Cepat</div>
+          <div class="preset-row" id="presetButtons"></div>
+
+          <div class="insp-label">18 Variabel color.ini (BASE_COLORS Bastify)</div>
+          <div class="color-grid" id="colorGrid"></div>
+
+          <div class="insp-label" style="display:flex;justify-content:space-between;align-items:center;">
+            <span>Live user.css Override</span>
+            <button class="insp-btn" onclick="resetUserCss()">Reset</button>
+          </div>
+          <textarea class="css-editor-area" id="liveUserCss" placeholder="/* Contoh: */&#10;.main-card-card { border-radius: 16px; }&#10;.Root__now-playing-bar { border-top: 1px solid var(--spice-button); }"></textarea>
+
+          <div style="display:flex;gap:8px;margin-top:10px;">
+            <button class="insp-btn primary" style="flex:1" onclick="copyColorIni()">Copy color.ini</button>
+            <button class="insp-btn" style="flex:1" onclick="copyUserCss()">Copy user.css</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Floating reopen button when drawer is hidden -->
+  <button class="inspector-fab hidden" id="inspectorFab" onclick="toggleDrawer(true)">
+    🔍 Buka Bastify Inspector
+  </button>
+
+  <!-- Hover & Selected Overlays -->
+  <div class="inspector-highlight-box" id="hoverBox"></div>
+  <div class="inspector-highlight-box selected" id="selectedBox"></div>
+  <div class="inspector-hover-label" id="hoverLabel"></div>
+  <div class="toast-msg" id="toastMsg">Copied!</div>
+
+  <script src="app.js"></script>
+</body>
+</html>

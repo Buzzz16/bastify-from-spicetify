@@ -1,0 +1,39 @@
+[package]
+name = "bastify"
+version = "0.1.0"
+edition = "2021"
+description = "Fast, lightweight, full-feature Rust rewrite of Spicetify with Smart Launcher auto-healing and Spotify Performance Mode"
+license = "LGPL-2.1-or-later"
+
+[lib]
+name = "bastify"
+path = "src/lib.rs"
+
+[[bin]]
+name = "bastify"
+path = "src/main.rs"
+
+[[bin]]
+name = "bastify-launch"
+path = "src/bin/bastify-launch.rs"
+
+[dependencies]
+aho-corasick = "1.1"
+anyhow = "1.0"
+blake3 = "1.5"
+clap = { version = "4.5", default-features = false, features = ["std", "derive", "help", "usage", "error-context"] }
+glob = "0.3"
+memchr = "2.7"
+rayon = "1.10"
+regex = "1.11"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+toml = "0.8"
+zip = { version = "2.2", default-features = false, features = ["deflate"] }
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = true
+panic = "abort"

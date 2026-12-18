@@ -1,0 +1,1548 @@
+/* ==========================================================================
+   Bastify UI Sandbox — Authentic Spotify Desktop CSS + Inspector Overlay
+   Uses the exact 18 --spice-* variables from bastify/src/theme.rs (BASE_COLORS)
+   and real Spotify/Spicetify/Bastify class names from assets/css-map.json.
+   ========================================================================== */
+
+:root {
+  /* Official Bastify / Spicetify BASE_COLORS */
+  --spice-text: #ffffff;
+  --spice-rgb-text: 255, 255, 255;
+  --spice-subtext: #b3b3b3;
+  --spice-rgb-subtext: 179, 179, 179;
+  --spice-main: #121212;
+  --spice-rgb-main: 18, 18, 18;
+  --spice-main-elevated: #242424;
+  --spice-rgb-main-elevated: 36, 36, 36;
+  --spice-highlight: #1a1a1a;
+  --spice-rgb-highlight: 26, 26, 26;
+  --spice-highlight-elevated: #2a2a2a;
+  --spice-rgb-highlight-elevated: 42, 42, 42;
+  --spice-sidebar: #000000;
+  --spice-rgb-sidebar: 0, 0, 0;
+  --spice-player: #181818;
+  --spice-rgb-player: 24, 24, 24;
+  --spice-card: #282828;
+  --spice-rgb-card: 40, 40, 40;
+  --spice-shadow: #000000;
+  --spice-rgb-shadow: 0, 0, 0;
+  --spice-selected-row: #ffffff;
+  --spice-rgb-selected-row: 255, 255, 255;
+  --spice-button: #1db954;
+  --spice-rgb-button: 29, 185, 84;
+  --spice-button-active: #1ed760;
+  --spice-rgb-button-active: 30, 215, 96;
+  --spice-button-disabled: #535353;
+  --spice-rgb-button-disabled: 83, 83, 83;
+  --spice-tab-active: #333333;
+  --spice-rgb-tab-active: 51, 51, 51;
+  --spice-notification: #4687d6;
+  --spice-rgb-notification: 70, 135, 214;
+  --spice-notification-error: #e22134;
+  --spice-rgb-notification-error: 226, 33, 52;
+  --spice-misc: #7f7f7f;
+  --spice-rgb-misc: 127, 127, 127;
+
+  /* Layout dimensions */
+  --panel-gap: 8px;
+  --nav-bar-width: 280px;
+  --right-sidebar-width: 300px;
+  --global-nav-height: 56px;
+  --now-playing-height: 76px;
+  --inspector-width: 360px;
+  --radius-panel: 8px;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: "CircularSp", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: var(--spice-sidebar);
+  color: var(--spice-text);
+  font-size: 14px;
+  user-select: none;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Scrollbar styling */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(var(--spice-rgb-text), 0.2);
+  border-radius: 999px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--spice-rgb-text), 0.38);
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+/* ==========================================================================
+   App Shell Wrapper (Spotify App + Optional Bastify Inspector Drawer)
+   ========================================================================== */
+.sandbox-shell {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--spice-sidebar);
+}
+
+.spotify-viewport {
+  flex: 1;
+  min-width: 0;
+  height: 100vh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ==========================================================================
+   SPOTIFY ROOT GRID (.Root__top-container)
+   ========================================================================== */
+.Root__top-container {
+  display: grid;
+  grid-template-areas:
+    "global-nav global-nav global-nav"
+    "left-sidebar main-view right-sidebar"
+    "now-playing-bar now-playing-bar now-playing-bar";
+  grid-template-columns: var(--nav-bar-width) 1fr var(--right-sidebar-width);
+  grid-template-rows: var(--global-nav-height) 1fr var(--now-playing-height);
+  gap: var(--panel-gap);
+  padding: 0 var(--panel-gap) var(--panel-gap) var(--panel-gap);
+  width: 100%;
+  height: 100%;
+  background-color: var(--spice-sidebar);
+  transition: grid-template-columns 0.18s ease;
+}
+
+.Root__top-container.left-collapsed {
+  --nav-bar-width: 72px;
+}
+
+.Root__top-container.right-hidden {
+  grid-template-columns: var(--nav-bar-width) 1fr 0px;
+}
+.Root__top-container.right-hidden .Root__right-sidebar {
+  display: none;
+}
+
+/* ==========================================================================
+   1. GLOBAL NAV BAR (.Root__globalNav)
+   ========================================================================== */
+.Root__globalNav {
+  grid-area: global-nav;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 4px 0 8px;
+  gap: 12px;
+  background-color: var(--spice-sidebar);
+}
+
+.globalNav-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.spotify-logo-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--spice-text);
+}
+
+.main-globalNav-historyButtons {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.main-topBar-button {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background-color: rgba(var(--spice-rgb-text), 0.06);
+  color: var(--spice-subtext);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s, color 0.15s, transform 0.1s;
+}
+.main-topBar-button:hover {
+  background-color: var(--spice-highlight-elevated);
+  color: var(--spice-text);
+}
+
+.globalNav-center {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  max-width: 520px;
+  justify-content: center;
+}
+
+.main-globalNav-homeButton {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: var(--spice-main-elevated);
+  color: var(--spice-subtext);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: transform 0.12s, background-color 0.15s, color 0.15s;
+}
+.main-globalNav-homeButton:hover,
+.main-globalNav-homeButton.active {
+  background-color: var(--spice-highlight-elevated);
+  color: var(--spice-text);
+}
+.main-globalNav-homeButton:hover {
+  transform: scale(1.04);
+}
+
+.main-globalNav-searchInputContainer {
+  flex: 1;
+  height: 44px;
+  border-radius: 999px;
+  background-color: var(--spice-main-elevated);
+  display: flex;
+  align-items: center;
+  padding: 0 14px;
+  gap: 10px;
+  border: 1px solid transparent;
+  transition: background-color 0.15s, border-color 0.15s;
+}
+.main-globalNav-searchInputContainer:hover {
+  background-color: var(--spice-highlight-elevated);
+  border-color: rgba(var(--spice-rgb-text), 0.12);
+}
+.main-globalNav-searchInputContainer:focus-within {
+  border-color: var(--spice-text);
+}
+.main-globalNav-searchInputContainer input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--spice-text);
+  font-size: 14px;
+}
+.main-globalNav-searchInputContainer input::placeholder {
+  color: var(--spice-subtext);
+}
+.main-globalNav-browseButtonWrapper {
+  border-left: 1px solid rgba(var(--spice-rgb-text), 0.16);
+  padding-left: 10px;
+  display: flex;
+  align-items: center;
+  color: var(--spice-subtext);
+}
+.main-globalNav-browseButtonWrapper:hover {
+  color: var(--spice-text);
+}
+
+.main-globalNav-contentRight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.main-topBar-UpgradeButton {
+  background-color: var(--spice-text);
+  color: var(--spice-sidebar);
+  font-weight: 700;
+  font-size: 12px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  white-space: nowrap;
+  transition: transform 0.12s, opacity 0.12s;
+}
+.main-topBar-UpgradeButton:hover {
+  transform: scale(1.03);
+}
+
+.main-userWidget-box {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--spice-main-elevated);
+  padding: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.main-userWidget-avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--spice-button), #3b82f6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 12px;
+  color: #000;
+}
+
+/* ==========================================================================
+   2. LEFT SIDEBAR — YOUR LIBRARY (.Root__nav-bar)
+   ========================================================================== */
+.Root__nav-bar {
+  grid-area: left-sidebar;
+  background-color: var(--spice-main);
+  border-radius: var(--radius-panel);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+
+.main-yourLibraryX-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 8px;
+  gap: 8px;
+}
+
+.main-yourLibraryX-collapseButton {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--spice-subtext);
+  font-weight: 700;
+  font-size: 14px;
+  transition: color 0.15s;
+}
+.main-yourLibraryX-collapseButton:hover {
+  color: var(--spice-text);
+}
+
+.main-yourLibraryX-headerActions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.main-yourLibraryX-createButton {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--spice-subtext);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.main-yourLibraryX-createButton:hover {
+  background-color: var(--spice-highlight-elevated);
+  color: var(--spice-text);
+}
+
+.main-yourLibraryX-filterArea {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px 8px;
+  overflow-x: auto;
+}
+.main-yourLibraryX-filterArea::-webkit-scrollbar {
+  display: none;
+}
+
+.chip-pill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  background-color: var(--spice-main-elevated);
+  color: var(--spice-text);
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 0.15s, color 0.15s;
+}
+.chip-pill:hover {
+  background-color: var(--spice-highlight-elevated);
+}
+.chip-pill.active {
+  background-color: var(--spice-text);
+  color: var(--spice-sidebar);
+  font-weight: 600;
+}
+
+.main-yourLibraryX-searchSortBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 14px 8px;
+  color: var(--spice-subtext);
+  font-size: 12px;
+}
+
+.main-yourLibraryX-listContainer {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 8px 8px;
+}
+
+.main-yourLibraryX-listItem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.12s;
+}
+.main-yourLibraryX-listItem:hover {
+  background-color: var(--spice-highlight);
+}
+.main-yourLibraryX-listItem.active {
+  background-color: var(--spice-tab-active);
+}
+
+.library-thumb {
+  width: 48px;
+  height: 48px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+  color: #fff;
+}
+.library-thumb.round {
+  border-radius: 50%;
+}
+
+.library-meta {
+  min-width: 0;
+  flex: 1;
+}
+.library-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--spice-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.library-title.playing {
+  color: var(--spice-button);
+}
+.library-sub {
+  font-size: 12px;
+  color: var(--spice-subtext);
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Collapsed sidebar adjustments */
+.Root__top-container.left-collapsed .library-meta,
+.Root__top-container.left-collapsed .main-yourLibraryX-filterArea,
+.Root__top-container.left-collapsed .main-yourLibraryX-searchSortBar,
+.Root__top-container.left-collapsed .main-yourLibraryX-headerActions,
+.Root__top-container.left-collapsed .collapse-label {
+  display: none;
+}
+.Root__top-container.left-collapsed .main-yourLibraryX-header {
+  justify-content: center;
+  padding: 14px 8px;
+}
+.Root__top-container.left-collapsed .main-yourLibraryX-listItem {
+  justify-content: center;
+  padding: 6px;
+}
+
+/* ==========================================================================
+   3. MAIN VIEW (.Root__main-view)
+   ========================================================================== */
+.Root__main-view {
+  grid-area: main-view;
+  background-color: var(--spice-main);
+  border-radius: var(--radius-panel);
+  overflow-y: auto;
+  overflow-x: hidden;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
+
+.main-home-homeHeader {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 220px;
+  background: linear-gradient(180deg, rgba(var(--spice-rgb-button), 0.28) 0%, transparent 100%);
+  pointer-events: none;
+}
+
+.main-view-container {
+  position: relative;
+  z-index: 1;
+  padding: 16px 24px 36px;
+}
+
+/* Home Filter Chips */
+.main-home-filterChipsContainer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 18px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 8px 0;
+}
+
+/* Quick Picks / Shortcuts 2x3 Grid */
+.view-homeShortcutsGrid-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 28px;
+}
+
+@media (max-width: 1180px) {
+  .view-homeShortcutsGrid-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.view-homeShortcutsGrid-shortcut {
+  display: flex;
+  align-items: center;
+  background-color: rgba(var(--spice-rgb-text), 0.08);
+  border-radius: 6px;
+  overflow: hidden;
+  height: 56px;
+  position: relative;
+  cursor: pointer;
+  transition: background-color 0.16s;
+}
+.view-homeShortcutsGrid-shortcut:hover {
+  background-color: rgba(var(--spice-rgb-text), 0.16);
+}
+
+.shortcut-art {
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.shortcut-title {
+  padding: 0 12px;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--spice-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shortcut-play-btn {
+  position: absolute;
+  right: 10px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background-color: var(--spice-button);
+  color: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 6px 14px rgba(var(--spice-rgb-shadow), 0.45);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.18s, transform 0.18s, background-color 0.12s;
+}
+.view-homeShortcutsGrid-shortcut:hover .shortcut-play-btn {
+  opacity: 1;
+  transform: translateY(0);
+}
+.shortcut-play-btn:hover {
+  background-color: var(--spice-button-active);
+  transform: scale(1.05);
+}
+
+/* Shelves (.main-shelf-shelf) */
+.main-shelf-shelf {
+  margin-bottom: 28px;
+}
+.main-shelf-header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.main-shelf-title {
+  font-size: 21px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: var(--spice-text);
+}
+.main-shelf-seeAll {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--spice-subtext);
+}
+.main-shelf-seeAll:hover {
+  text-decoration: underline;
+}
+
+.main-gridContainer-gridContainer {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 16px;
+}
+
+/* Spotify Card (.main-card-card) */
+.main-card-card {
+  background-color: var(--spice-highlight);
+  padding: 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background-color 0.18s;
+  position: relative;
+}
+.main-card-card:hover {
+  background-color: var(--spice-card);
+}
+
+.main-card-imageContainer {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 6px;
+  overflow: hidden;
+  margin-bottom: 12px;
+  box-shadow: 0 8px 20px rgba(var(--spice-rgb-shadow), 0.38);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 26px;
+  font-weight: 800;
+}
+.main-card-imageContainer.circle {
+  border-radius: 50%;
+}
+
+.main-playButton-PlayButton {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background-color: var(--spice-button);
+  color: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 16px rgba(var(--spice-rgb-shadow), 0.45);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.2s, transform 0.2s, background-color 0.12s;
+}
+.main-card-card:hover .main-playButton-PlayButton {
+  opacity: 1;
+  transform: translateY(0);
+}
+.main-playButton-PlayButton:hover {
+  background-color: var(--spice-button-active);
+  transform: scale(1.06);
+}
+
+.main-card-cardTitle {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--spice-text);
+  margin-bottom: 4px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.main-card-cardMetadata {
+  font-size: 12px;
+  color: var(--spice-subtext);
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* ==========================================================================
+   3B. PLAYLIST VIEW (.main-entityHeader-container, .main-actionBar-ActionBar, .main-trackList)
+   ========================================================================== */
+.view-page {
+  display: none;
+}
+.view-page.active {
+  display: block;
+}
+
+.main-entityHeader-container {
+  display: flex;
+  align-items: flex-end;
+  gap: 22px;
+  padding: 36px 24px 24px;
+  background: linear-gradient(180deg, rgba(70, 135, 214, 0.55) 0%, rgba(var(--spice-rgb-main), 0.2) 100%);
+}
+
+.main-entityHeader-cover {
+  width: 184px;
+  height: 184px;
+  border-radius: 6px;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #4f46e5, #06b6d4);
+  box-shadow: 0 12px 36px rgba(var(--spice-rgb-shadow), 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 56px;
+}
+
+.main-entityHeader-meta {
+  min-width: 0;
+}
+.main-entityHeader-type {
+  font-size: 12px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 6px;
+}
+.main-entityHeader-title {
+  font-size: clamp(28px, 4vw, 56px);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  margin-bottom: 10px;
+}
+.main-entityHeader-subtitle {
+  font-size: 13px;
+  color: var(--spice-subtext);
+}
+
+.main-actionBar-ActionBar {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 18px 24px;
+}
+
+.action-play-big {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background-color: var(--spice-button);
+  color: #000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.12s, background-color 0.12s;
+}
+.action-play-big:hover {
+  transform: scale(1.05);
+  background-color: var(--spice-button-active);
+}
+
+.action-icon-btn {
+  color: var(--spice-subtext);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+}
+.action-icon-btn:hover {
+  color: var(--spice-text);
+  background-color: rgba(var(--spice-rgb-text), 0.08);
+}
+
+.main-trackList-trackList {
+  padding: 0 24px 36px;
+}
+
+.main-trackList-headerRow {
+  display: grid;
+  grid-template-columns: 36px 4fr 2.2fr 1.6fr 70px;
+  gap: 12px;
+  padding: 8px 14px;
+  border-bottom: 1px solid rgba(var(--spice-rgb-text), 0.1);
+  color: var(--spice-subtext);
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 8px;
+}
+
+.main-trackList-trackListRow {
+  display: grid;
+  grid-template-columns: 36px 4fr 2.2fr 1.6fr 70px;
+  gap: 12px;
+  align-items: center;
+  padding: 8px 14px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.12s;
+}
+.main-trackList-trackListRow:hover {
+  background-color: rgba(var(--spice-rgb-selected-row), 0.08);
+}
+.main-trackList-trackListRow.active {
+  background-color: rgba(var(--spice-rgb-selected-row), 0.14);
+}
+.main-trackList-trackListRow.active .track-name {
+  color: var(--spice-button);
+}
+
+.track-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.track-cover {
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-weight: 700;
+}
+.track-name {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--spice-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.track-artist {
+  font-size: 12px;
+  color: var(--spice-subtext);
+  margin-top: 2px;
+}
+.track-col-sub {
+  font-size: 13px;
+  color: var(--spice-subtext);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.track-col-dur {
+  font-size: 13px;
+  color: var(--spice-subtext);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Search Browse Cards */
+.search-browse-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.search-category-card {
+  height: 112px;
+  border-radius: 8px;
+  padding: 16px;
+  font-size: 18px;
+  font-weight: 800;
+  position: relative;
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+.search-category-card:hover {
+  transform: scale(1.02);
+}
+
+/* ==========================================================================
+   4. RIGHT SIDEBAR (.Root__right-sidebar)
+   ========================================================================== */
+.Root__right-sidebar {
+  grid-area: right-sidebar;
+  background-color: var(--spice-main);
+  border-radius: var(--radius-panel);
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 14px;
+  gap: 14px;
+  min-height: 0;
+}
+
+.right-sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.right-sidebar-tabs {
+  display: flex;
+  gap: 6px;
+}
+
+.now-playing-big-art {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #1db954, #0f766e, #1e1b4b);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 10px 26px rgba(var(--spice-rgb-shadow), 0.45);
+  font-size: 46px;
+  position: relative;
+  overflow: hidden;
+}
+
+.now-playing-card-box {
+  background-color: var(--spice-main-elevated);
+  border-radius: 8px;
+  padding: 14px;
+}
+.now-playing-card-box h4 {
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: var(--spice-text);
+}
+.now-playing-card-box p {
+  font-size: 12px;
+  color: var(--spice-subtext);
+  line-height: 1.5;
+}
+
+.main-buddyFeed-buddyFeed {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.main-buddyFeed-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px;
+  border-radius: 6px;
+}
+.main-buddyFeed-item:hover {
+  background-color: var(--spice-highlight);
+}
+.buddy-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--spice-card);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 13px;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   5. NOW PLAYING BAR (.Root__now-playing-bar)
+   ========================================================================== */
+.Root__now-playing-bar {
+  grid-area: now-playing-bar;
+  background-color: var(--spice-player);
+  border-radius: var(--radius-panel);
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+}
+
+.main-nowPlayingBar-container {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 30% 40% 30%;
+  align-items: center;
+  gap: 12px;
+}
+
+.main-nowPlayingWidget-nowPlaying {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.main-nowPlayingWidget-coverArt {
+  width: 52px;
+  height: 52px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #1db954, #0f766e);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.nowPlaying-trackInfo {
+  min-width: 0;
+}
+.nowPlaying-trackName {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--spice-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nowPlaying-artistName {
+  font-size: 11px;
+  color: var(--spice-subtext);
+  margin-top: 2px;
+}
+
+.main-nowPlayingBar-center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.player-controls__buttons {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.ctrl-btn {
+  color: var(--spice-subtext);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: color 0.12s, transform 0.1s;
+}
+.ctrl-btn:hover {
+  color: var(--spice-text);
+}
+.ctrl-btn.active {
+  color: var(--spice-button);
+}
+.ctrl-play-circle {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background-color: var(--spice-text);
+  color: var(--spice-sidebar);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.1s;
+}
+.ctrl-play-circle:hover {
+  transform: scale(1.06);
+}
+
+.playback-bar {
+  width: 100%;
+  max-width: 480px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.playback-bar__progress-time-elapsed {
+  font-size: 11px;
+  color: var(--spice-subtext);
+  font-variant-numeric: tabular-nums;
+  min-width: 32px;
+  text-align: center;
+}
+.progress-track {
+  flex: 1;
+  height: 4px;
+  border-radius: 999px;
+  background-color: rgba(var(--spice-rgb-text), 0.22);
+  position: relative;
+  cursor: pointer;
+}
+.progress-fill {
+  width: 38%;
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--spice-text);
+  transition: background-color 0.15s;
+}
+.progress-track:hover .progress-fill {
+  background-color: var(--spice-button);
+}
+
+.main-nowPlayingBar-extraControls {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+}
+.volume-bar {
+  width: 88px;
+  height: 4px;
+  border-radius: 999px;
+  background-color: rgba(var(--spice-rgb-text), 0.22);
+  overflow: hidden;
+  cursor: pointer;
+}
+.volume-fill {
+  width: 72%;
+  height: 100%;
+  background-color: var(--spice-text);
+}
+.volume-bar:hover .volume-fill {
+  background-color: var(--spice-button);
+}
+
+/* Context Menu Demo (.main-contextMenu-menu) */
+.main-contextMenu-menu {
+  position: fixed;
+  z-index: 900;
+  min-width: 210px;
+  background-color: var(--spice-card);
+  border-radius: 6px;
+  padding: 4px;
+  box-shadow: 0 16px 32px rgba(var(--spice-rgb-shadow), 0.65);
+  border: 1px solid rgba(var(--spice-rgb-text), 0.08);
+  display: none;
+}
+.main-contextMenu-menu.open {
+  display: block;
+}
+.main-contextMenu-menuItemButton {
+  width: 100%;
+  text-align: left;
+  padding: 9px 12px;
+  border-radius: 4px;
+  font-size: 13px;
+  color: var(--spice-text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.main-contextMenu-menuItemButton:hover {
+  background-color: rgba(var(--spice-rgb-text), 0.1);
+}
+.main-contextMenu-divider {
+  height: 1px;
+  background: rgba(var(--spice-rgb-text), 0.1);
+  margin: 4px 0;
+}
+
+/* ==========================================================================
+   6. BASTIFY INSPECTOR OVERLAY & DRAWER (Isolated UI)
+   ========================================================================== */
+body.inspector-active [data-component] {
+  cursor: crosshair !important;
+}
+
+.inspector-highlight-box {
+  position: fixed;
+  pointer-events: none;
+  z-index: 1000;
+  border: 2px solid #22d3ee;
+  background: rgba(34, 211, 238, 0.1);
+  border-radius: 6px;
+  display: none;
+  transition: all 0.08s ease-out;
+}
+.inspector-highlight-box.selected {
+  border-color: #1ed760;
+  background: rgba(30, 215, 96, 0.12);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+}
+
+.inspector-hover-label {
+  position: fixed;
+  pointer-events: none;
+  z-index: 1001;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #22d3ee;
+  padding: 4px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.55);
+  display: none;
+  max-width: 360px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Floating Toggle Pill when Drawer is closed */
+.inspector-fab {
+  position: fixed;
+  top: 10px;
+  right: 14px;
+  z-index: 1050;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid #334155;
+  border-radius: 999px;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+}
+.inspector-fab:hover {
+  border-color: #22d3ee;
+}
+.inspector-fab.hidden {
+  display: none;
+}
+
+/* Right-side Bastify Inspector Drawer */
+.inspector-drawer {
+  width: var(--inspector-width);
+  flex-shrink: 0;
+  height: 100vh;
+  background: #0b1120;
+  color: #e2e8f0;
+  border-left: 1px solid #1e293b;
+  display: flex;
+  flex-direction: column;
+  z-index: 1040;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+.inspector-drawer.closed {
+  display: none;
+}
+
+.insp-header {
+  padding: 12px 14px;
+  border-bottom: 1px solid #1e293b;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #0f172a;
+}
+.insp-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 13px;
+}
+.insp-badge {
+  background: rgba(29, 185, 84, 0.16);
+  color: #4ade80;
+  border: 1px solid rgba(74, 222, 128, 0.3);
+  font-size: 10px;
+  padding: 2px 6px;
+  border-radius: 999px;
+}
+
+.insp-mode-bar {
+  padding: 10px 14px;
+  background: #0f172a;
+  border-bottom: 1px solid #1e293b;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.insp-toggle-btn {
+  flex: 1;
+  padding: 7px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #1e293b;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.insp-toggle-btn.active {
+  background: rgba(34, 211, 238, 0.16);
+  color: #67e8f9;
+  border-color: #22d3ee;
+}
+
+.insp-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  border-bottom: 1px solid #1e293b;
+  background: #0f172a;
+}
+.insp-tab {
+  padding: 9px 6px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #94a3b8;
+  border-bottom: 2px solid transparent;
+}
+.insp-tab.active {
+  color: #f8fafc;
+  border-bottom-color: #1ed760;
+}
+
+.insp-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px;
+}
+.insp-pane {
+  display: none;
+}
+.insp-pane.active {
+  display: block;
+}
+
+.insp-card {
+  background: #111827;
+  border: 1px solid #1f2937;
+  border-radius: 8px;
+  padding: 12px;
+  margin-bottom: 12px;
+}
+.insp-label {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #94a3b8;
+  margin-bottom: 6px;
+  font-weight: 700;
+}
+.insp-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: #f8fafc;
+  margin-bottom: 4px;
+}
+.insp-desc {
+  font-size: 12px;
+  color: #cbd5e1;
+  line-height: 1.5;
+}
+
+.code-chip {
+  display: inline-block;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  background: #1e293b;
+  color: #67e8f9;
+  padding: 3px 7px;
+  border-radius: 4px;
+  margin: 2px 4px 2px 0;
+  border: 1px solid #334155;
+}
+.code-chip.var {
+  color: #86efac;
+}
+
+.code-block {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  background: #020617;
+  color: #e2e8f0;
+  border: 1px solid #1e293b;
+  border-radius: 6px;
+  padding: 10px;
+  white-space: pre-wrap;
+  word-break: break-all;
+  line-height: 1.5;
+}
+
+.insp-btn {
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #1e293b;
+  color: #f8fafc;
+  border: 1px solid #334155;
+}
+.insp-btn:hover {
+  background: #334155;
+}
+.insp-btn.primary {
+  background: #1db954;
+  color: #000;
+  border-color: #1db954;
+}
+.insp-btn.primary:hover {
+  background: #1ed760;
+}
+
+/* Catalog list */
+.catalog-search {
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 6px;
+  background: #020617;
+  border: 1px solid #334155;
+  color: #f8fafc;
+  font-size: 12px;
+  margin-bottom: 10px;
+  outline: none;
+}
+.catalog-group-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: #67e8f9;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin: 12px 0 6px;
+}
+.catalog-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: #111827;
+  border: 1px solid #1f2937;
+  margin-bottom: 5px;
+  cursor: pointer;
+}
+.catalog-item:hover {
+  border-color: #38bdf8;
+}
+.catalog-item.selected {
+  border-color: #1ed760;
+  background: rgba(30, 215, 96, 0.08);
+}
+.catalog-item-name {
+  font-size: 12px;
+  font-weight: 600;
+  color: #f8fafc;
+}
+.catalog-item-sel {
+  font-size: 10px;
+  font-family: ui-monospace, monospace;
+  color: #94a3b8;
+}
+
+/* Theme Color Editor */
+.preset-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.color-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.color-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #111827;
+  border: 1px solid #1f2937;
+  padding: 5px 7px;
+  border-radius: 6px;
+}
+.color-row input[type="color"] {
+  width: 22px;
+  height: 22px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  padding: 0;
+}
+.color-row-label {
+  font-size: 11px;
+  font-family: ui-monospace, monospace;
+  color: #cbd5e1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.css-editor-area {
+  width: 100%;
+  min-height: 130px;
+  background: #020617;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  padding: 8px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  resize: vertical;
+  outline: none;
+}
+
+.toast-msg {
+  position: fixed;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: #1db954;
+  color: #000;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  opacity: 0;
+  pointer-events: none;
+  z-index: 2000;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.toast-msg.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
