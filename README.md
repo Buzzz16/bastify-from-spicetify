@@ -1,0 +1,1 @@
+# bastify-from-spicetify
