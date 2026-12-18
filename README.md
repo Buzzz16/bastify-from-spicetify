@@ -3,9 +3,9 @@
 **Bastify** adalah *patcher* Spotify Desktop yang ditulis ulang dengan **Rust** sebagai alternatif **Spicetify** yang jauh lebih ringan, cepat (paralel dengan `rayon` & `aho-corasick`), bersih dari kode *legacy*, tetap **kompatibel penuh** dengan tema, ekstensi, dan custom apps Spicetify — plus dilengkapi **Glass UI Redesign (0% Lag)**, **Bastify Studio**, **Modular Bottom Dock & 2D Diorama**, **Smart Launcher**, dan **Spotify Performance Mode**.
 
 <p align="center">
-  <img src="docs/media/hero-ambient-themes.gif" alt="Bastify Glass UI — Dynamic Ambient Themes & Living 2D Dioramas" width="100%" />
+  <img src="docs/media/hero-ambient-themes.gif" alt="Bastify Glass UI — Tampilan Asli Spotify Desktop (Home, Artist & Liquid Glass Playlist)" width="100%" />
   <br />
-  <sub><b>Bastify Liquid Glass (0% Lag)</b> — Floating Capsule UI, Ambient Color mengikuti cover lagu, Sidebar Pin/Hide, Zen Now Playing, dan Diorama 2D Hidup di kiri–kanan player.</sub>
+  <sub><b>Tampilan Asli Bastify di Spotify Desktop (0% Lag)</b> — Floating Topbar & Player Capsule, Ambient Color otomatis mengikuti cover lagu, Full-Bleed Artist Banner, dan Rounded Liquid Glass Playlist Panel.</sub>
 </p>
 
 ---
