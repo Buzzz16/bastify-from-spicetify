@@ -2,6 +2,12 @@
 
 **Bastify** adalah *patcher* Spotify Desktop yang ditulis ulang dengan **Rust** sebagai alternatif **Spicetify** yang jauh lebih ringan, cepat (paralel dengan `rayon` & `aho-corasick`), bersih dari kode *legacy*, tetap **kompatibel penuh** dengan tema, ekstensi, dan custom apps Spicetify — plus dilengkapi **Glass UI Redesign (0% Lag)**, **Bastify Studio**, **Modular Bottom Dock & 2D Diorama**, **Smart Launcher**, dan **Spotify Performance Mode**.
 
+<p align="center">
+  <img src="docs/media/hero-ambient-themes.gif" alt="Bastify Glass UI — Dynamic Ambient Themes & Living 2D Dioramas" width="100%" />
+  <br />
+  <sub><b>Bastify Liquid Glass (0% Lag)</b> — Floating Capsule UI, Ambient Color mengikuti cover lagu, Sidebar Pin/Hide, Zen Now Playing, dan Diorama 2D Hidup di kiri–kanan player.</sub>
+</p>
+
 ---
 
 ## Instalasi Instan (1 Perintah di Terminal)
@@ -60,6 +66,74 @@ cargo build --release
 Hasil build tersedia di:
 - `target\release\bastify.exe` — CLI utama
 - `target\release\bastify-launch.exe` — Smart Launcher (GUI subsystem tanpa jendela CMD + ikon Spotify tertanam otomatis via `build.rs`)
+
+---
+
+## Preview UI & Fitur (Foto & Animasi)
+
+### 1. Floating Liquid Glass, Hybrid Non-Home Panel & Floating Player
+Panel playlist, album, dan artist tampil **rounded (`24px`) & Liquid Glass** dengan jarak simetris saat sidebar kiri dalam mode *Hide*, tanpa scrollbar yang mengganggu, dan kapsul player bawah benar-benar melayang.
+
+<p align="center">
+  <img src="docs/media/playlist-liquid-glass.jpg" alt="Bastify Liquid Glass Playlist Panel & Floating Bottom Player" width="100%" />
+</p>
+
+---
+
+### 2. Full-Bleed Artist & Daily Mix Banner
+Banner artis dan *Daily Mix* menyatu mulus (*seamless fade*) ke latar ambient tanpa kotak kaku maupun bar warna bertabrakan di bagian atas.
+
+<p align="center">
+  <img src="docs/media/artist-fullbleed-banner.jpg" alt="Bastify Full-Bleed Artist Banner & Frameless Topbar" width="100%" />
+</p>
+
+---
+
+### 3. Floating Sidebars — Tombol Pin / Hide & Zen Now Playing View
+- **Sidebar Kiri**: tombol **Pin (`📌`)** langsung di header *Your Library* untuk berganti cepat antara mode **Pin** dan **Hide** (lengkap dengan sensor tepi kiri `12px` anti-stuck pada halaman non-Home).
+- **Sidebar Kanan (Zen Mode)**: menyembunyikan kartu *Merch*, *On tour*, *Credits*, dan *Related music videos* sehingga fokus pada cover lagu, lirik, dan profil artis.
+
+<p align="center">
+  <img src="docs/media/sidebars-zen-pin.jpg" alt="Floating Left Sidebar Pin/Hide & Zen Now Playing View" width="92%" />
+</p>
+
+---
+
+### 4. Bastify Studio (Ikon Palet 🎨 di Pojok Kanan Atas)
+Atur seluruh tampilan langsung di dalam Spotify secara *real-time* tanpa reload: **6 Preset Warna**, **5 Custom Color Picker**, **Ambient Color ikut cover lagu**, **Liquid Glass (0% Lag)**, **Zen Mode**, **Sidebar Pin/Hide**, hingga konfigurasi **Dock & Diorama** per sisi.
+
+<p align="center">
+  <img src="docs/media/bastify-studio.png" alt="Bastify Studio — Warna & Tema + Dock & Diorama" width="100%" />
+</p>
+
+---
+
+### 5. Modular Living 2D Diorama (Pixel Art & Flat Vector — Animasi)
+Mengisi ruang kosong di bawah sidebar kiri & kanan dengan dunia mini 2D **pure GPU CSS (0% Lag)** yang bereaksi ke status **Play / Pause** (joget & keluar not `♪ ♫` saat Play, tidur `zZz` saat Pause), siklus waktu (**Auto / Siang / Sore / Malam**), dan cuaca (**Cerah / Gerimis / Kunang² / Salju**). Klik rumah untuk menyalakan/mematikan lampu jendela, atau klik warga untuk memunculkan reaksi!
+
+<p align="center">
+  <img src="docs/media/diorama-living-2d.gif" alt="Bastify Living 2D Dioramas — Pixel Cozy Village & Vector Cozy Loft" width="100%" />
+</p>
+
+---
+
+### 6. Functional Bottom Dock Widgets (Clock, Pomodoro, Mini Vinyl & Custom 2D — Animasi)
+Slot kiri dan kanan bisa diisi bebas atau dicampur antara Diorama, **Jam Digital Minimalis**, **Pomodoro Focus Timer** (`25:00` / `05:00`), **Mini Vinyl Turntable** yang berputar mengikuti lagu, **Upload Custom 2D (GIF/PNG/WebP)**, atau dinonaktifkan secara independen.
+
+<p align="center">
+  <img src="docs/media/dock-widgets.gif" alt="Bastify Functional Dock Widgets — Clock, Pomodoro, Vinyl, Custom 2D" width="100%" />
+</p>
+
+---
+
+### 7. Bastify Marketplace Redesign, Clean Profile Menu & Reset Default 1-Klik
+- **Bastify Marketplace**: tampilan ulang penuh dengan *hero banner*, tombol cepat **Adjust** & **Reset Default**, tab pil, dan grid kartu glassy 60fps.
+- **Profile Menu Bersih (A–Z)**: menyembunyikan *Upgrade to Premium*, *Support*, & *Your Updates*; memindahkan menu aplikasi (`File / Edit / View / Playback / Help`) ke **Menu**; serta menyediakan tombol **Reset Default** 1-klik tepat di bawah **Log out**.
+- **Clean Frameless Titlebar**: tombol `— □ ✕` tersembunyi rapi (tekan **`F8`** kapan saja untuk menampilkan/menyembunyikan).
+
+<p align="center">
+  <img src="docs/media/marketplace-and-menu.png" alt="Bastify Marketplace Redesign, Clean Profile Menu & App Menu" width="100%" />
+</p>
 
 ---
 
