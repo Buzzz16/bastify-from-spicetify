@@ -1,0 +1,77 @@
+name: Release Windows Binary
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag name (e.g. v0.1.0)"
+        required: true
+        default: "v0.1.0"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    name: Build & Package Windows x64
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust stable toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Cargo dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/bin/
+            ~/.cargo/registry/index/
+            ~/.cargo/registry/cache/
+            ~/.cargo/git/db/
+            target/
+          key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
+
+      - name: Validate helper JavaScript syntax
+        shell: pwsh
+        run: |
+          node --check assets/jsHelper/bastifyUI.js
+          node --check bin/bastify.js
+
+      - name: Run unit tests
+        run: cargo test
+
+      - name: Build release binaries
+        run: cargo build --release
+
+      - name: Package bastify-windows-x64.zip
+        shell: pwsh
+        run: |
+          $stage = "dist/bastify-windows-x64"
+          New-Item -ItemType Directory -Force -Path "$stage/themes/BastifyViolet" | Out-Null
+
+          Copy-Item "target/release/bastify.exe" "$stage/" -Force
+          Copy-Item "target/release/bastify-launch.exe" "$stage/" -Force
+          Copy-Item "themes/BastifyViolet/*" "$stage/themes/BastifyViolet/" -Recurse -Force
+          Copy-Item "README.md" "$stage/" -Force
+          if (Test-Path "LICENSE") { Copy-Item "LICENSE" "$stage/" -Force }
+
+          Compress-Archive -Path "$stage/*" -DestinationPath "dist/bastify-windows-x64.zip" -Force
+
+          $hash = (Get-FileHash "dist/bastify-windows-x64.zip" -Algorithm SHA256).Hash.ToLower()
+          "$hash  bastify-windows-x64.zip" | Out-File -FilePath "dist/bastify-windows-x64.zip.sha256" -Encoding ascii
+          Write-Host "Packaged dist/bastify-windows-x64.zip (SHA256: $hash)"
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          generate_release_notes: true
+          files: |
+            dist/bastify-windows-x64.zip
+            dist/bastify-windows-x64.zip.sha256

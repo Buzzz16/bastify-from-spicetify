@@ -1,68 +1,104 @@
 # Bastify
 
-**Bastify** adalah *patcher* Spotify Desktop yang ditulis ulang dengan **Rust** sebagai alternatif **Spicetify** yang jauh lebih ringan, cepat (paralel dengan `rayon` & `aho-corasick`), bersih dari kode *legacy*, tetap **kompatibel penuh** dengan tema, ekstensi, dan custom apps Spicetify — plus dilengkapi **Smart Launcher** (otomatis aktif kembali tiap Spotify update) dan **Spotify Performance Mode**.
+**Bastify** adalah *patcher* Spotify Desktop yang ditulis ulang dengan **Rust** sebagai alternatif **Spicetify** yang jauh lebih ringan, cepat (paralel dengan `rayon` & `aho-corasick`), bersih dari kode *legacy*, tetap **kompatibel penuh** dengan tema, ekstensi, dan custom apps Spicetify — plus dilengkapi **Glass UI Redesign (0% Lag)**, **Bastify Studio**, **Modular Bottom Dock & 2D Diorama**, **Smart Launcher**, dan **Spotify Performance Mode**.
+
+---
+
+## Instalasi Instan (1 Perintah di Terminal)
+
+### Opsi 1 — PowerShell One-Liner (Direkomendasikan, Tanpa Node.js / Rust)
+Buka **PowerShell** lalu jalankan:
+```powershell
+irm https://raw.githubusercontent.com/Buzzz16/bastify-from-spicetify/main/install.ps1 | iex
+```
+Script ini akan otomatis:
+1. Mengunduh `bastify.exe` & `bastify-launch.exe` dari **GitHub Releases** (atau fallback build via Cargo jika release belum tersedia).
+2. Memasang tema bawaan **BastifyViolet** ke `%APPDATA%\bastify\Themes\`.
+3. Menambahkan `bastify` ke **User PATH** Windows.
+4. Menjalankan `bastify init`, `bastify sync`, dan `bastify install-launcher` sehingga Spotify langsung ter-patch + shortcut **Spotify (Bastify)** terpasang di Desktop & Start Menu.
+
+> **Tips opsional:**
+> - Hanya pasang binary tanpa langsung patch Spotify: `$env:BASTIFY_NO_SYNC="1"; irm https://raw.githubusercontent.com/Buzzz16/bastify-from-spicetify/main/install.ps1 | iex`
+> - Pilih versi tertentu: `$env:BASTIFY_VERSION="v0.1.0"; irm ... | iex`
+
+---
+
+### Opsi 2 — Lewat `npx` / `npm` (Untuk Pengguna Node.js ≥ 18)
+
+**Langsung jalankan tanpa clone (`npx`):**
+```powershell
+npx github:Buzzz16/bastify-from-spicetify
+```
+*(Menjalankan tanpa argumen otomatis menjalankan setup penuh: unduh binary, pasang tema, `init`, `sync`, dan `install-launcher`.)*
+
+Atau jalankan perintah spesifik langsung lewat `npx`:
+```powershell
+npx github:Buzzz16/bastify-from-spicetify status
+npx github:Buzzz16/bastify-from-spicetify refresh
+npx github:Buzzz16/bastify-from-spicetify doctor
+npx github:Buzzz16/bastify-from-spicetify restore
+```
+
+**Install global via `npm` agar perintah `bastify` selalu tersedia:**
+```powershell
+npm install -g github:Buzzz16/bastify-from-spicetify
+bastify setup
+```
+*(Jika paket sudah dipublish ke npm registry sebagai `bastify-spotify`, kamu cukup jalankan `npx bastify-spotify` atau `npm i -g bastify-spotify`.)*
+
+- Untuk memperbarui binary lokal ke release terbaru lewat wrapper npm: `bastify --upgrade-bin`
+
+---
+
+### Opsi 3 — Build Manual dari Source (Rust / Cargo)
+Pastikan **Rust (`cargo`)** sudah terpasang, lalu jalankan di dalam folder repo:
+```powershell
+git clone https://github.com/Buzzz16/bastify-from-spicetify.git
+cd bastify-from-spicetify
+cargo build --release
+```
+Hasil build tersedia di:
+- `target\release\bastify.exe` — CLI utama
+- `target\release\bastify-launch.exe` — Smart Launcher (GUI subsystem tanpa jendela CMD + ikon Spotify tertanam otomatis via `build.rs`)
 
 ---
 
 ## Fitur Utama
 
-- **Super Cepat & Mandiri**: Binary tunggal (`bastify.exe` & `bastify-launch.exe`) tanpa runtime tambahan. `spicetifyWrapper.js` dan fallback `css-map.json` sudah di-embed langsung ke dalam binary.
-- **Full-Feature & Kompatibel Spicetify**:
-  - **Tema**: `color.ini`, `user.css`, `theme.js`, `assets/`, dan penggantian warna otomatis (`--spice-*`).
-  - **Extensions**: `.js` dan `.mjs` (termasuk dukungan `// spicetify_map`).
-  - **Custom Apps**: Pembungkusan chunk rspack/webpack otomatis (`index.js`, `manifest.json`, `style.css`, `assets`).
-  - **V8 Snapshot (Spotify 1.2.64+)**: Otomatis mengekstrak `xpui-modules.js` dari `v8_context_snapshot*.bin`.
+### Engine Patcher & Performa
+- **Super Cepat & Mandiri**: Binary tunggal tanpa runtime tambahan. `spicetifyWrapper.js`, `bastifyUI.js`, dan fallback `css-map.json` sudah di-embed langsung ke dalam binary.
+- **Full-Feature & Kompatibel Spicetify**: Mendukung tema (`color.ini`, `user.css`, `theme.js`, `assets/`), extensions (`.js`/`.mjs`), custom apps (termasuk Spicetify Marketplace), dan ekstraksi V8 Snapshot (`v8_context_snapshot*.bin`).
 - **Smart Launcher (`bastify-launch.exe`)**:
-  - Berjalan **tanpa jendela CMD hitam** dan **0% RAM di background**.
-  - Saat Spotify tidak berubah: langsung membuka Spotify (~3–5 ms overhead).
-  - Saat Spotify baru saja update: otomatis melakukan `backup -> preprocess -> apply` dalam < 1 detik, lalu membuka Spotify.
-  - **Anti-Blank-Screen Fallback**: Jika major update Spotify membuat hook JS gagal, otomatis turun ke mode CSS-only sehingga Spotify tetap bisa dibuka.
-- **Spotify Performance Mode (`[performance]`)**:
-  - Preset `default`, `balanced` (default), dan `lite` (membatasi heap V8, proses renderer CEF, mematikan blur/video Canvas/telemetry, serta *auto-prune* cache `Storage/`).
-- **Utilitas Lengkap**: `bastify doctor`, `bastify devtools on/off`, `bastify updates block/allow`, `bastify clean-cache`, dan `bastify import-spicetify`.
+  - Tanpa jendela CMD hitam & **0% RAM di background**, berikon resmi Spotify.
+  - Fast-path ~3–5 ms jika Spotify belum update; otomatis *auto-heal* (`backup -> preprocess -> apply`) dalam < 1 detik setiap Spotify update.
+  - **Anti-Blank-Screen Fallback**: otomatis turun ke mode CSS-only jika major update Spotify memutus hook JS.
+- **Spotify Performance Mode (`[performance]`)**: Preset `default`, `balanced`, dan `lite` (batas heap V8, limit renderer, auto-prune cache `Storage/`).
+
+### Glass UI Redesign & Bastify Studio (0% Lag)
+- **Floating Capsule Layout**: Topbar kapsul ganda, player bawah melayang, sidebar kiri & kanan melayang dengan sudut `24px`, scrollbar tersembunyi rapi, dan panel konten non-Home rounded & glassy.
+- **Liquid Glass (0% Lag)**: Efek kilau kaca & tepi Fresnel murni CSS tanpa `backdrop-filter: blur` berat agar tetap mulus 60fps di Windows.
+- **Bastify Studio (klik ikon Palet 🎨 di pojok kanan atas)**:
+  - **6 Preset Warna** (`Violet`, `Midnight Blue`, `Deep Red`, `Graphite`, `Emerald`, `Amber`) + **5 Custom Color Picker**.
+  - **Ambient Color Ikut Cover Lagu**: warna tema otomatis menyesuaikan warna dominan cover lagu setiap `songchange`.
+  - **Zen Now Playing View**: menyembunyikan kartu Merch, On Tour/Live Events, Credits, dan Related Videos di sidebar kanan.
+  - **Sidebar Kiri Pin / Hide**: tombol **Pin** langsung di header *Your Library* (Mode `Pin` normal vs Mode `Hide` floating + layout Hybrid simetris & sensor tepi kiri `12px` pada halaman non-Home; Home tetap utuh).
+  - **Modular Floating Bottom Dock**: slot kiri & kanan independen (masing-masing bisa dimatikan/diatur bebas) berisi:
+    - **Diorama 2D Hidup (Pixel Art Cozy Village & Flat Vector Cozy Loft)** yang bereaksi ke status Play/Pause (tidur `zZz` saat Pause, joget & keluar not `♪ ♫` saat Play), siklus **Siang/Sore/Malam**, dan **Cuaca** (`Cerah`, `Gerimis`, `Kunang²`, `Salju`).
+    - **Widget Fungsional**: Jam Digital Minimalis, **Pomodoro Focus Timer** (`25:00` / `05:00`), **Mini Vinyl Turntable** dengan cover lagu asli yang berputar saat Play, serta **Upload Custom 2D (GIF / PNG / WebP)**.
+- **Reset Default 1-Klik**: tombol **Reset Default** langsung di bawah **Log out** pada menu profil untuk kembali ke UI asli Spotify kapan saja (dan tombol **Aktifkan Redesign** untuk balik lagi).
+- **Clean Frameless Titlebar**: tombol `— □ ✕` & `•••` disembunyikan rapi (menu `File/Edit/View/Playback/Help` dipindah ke menu profil). Tekan **`F8`** kapan saja untuk menampilkan/menyembunyikan tombol jendela native.
 
 ---
 
-## Cara Build
+## Shortcut & Navigasi Cepat
 
-Pastikan **Rust (`cargo`)** sudah terpasang, lalu jalankan di dalam folder `bastify/`:
-
-```powershell
-cargo build --release
-```
-
-Hasil build akan tersedia di:
-- `target\release\bastify.exe` — CLI utama
-- `target\release\bastify-launch.exe` — Smart Launcher (GUI subsystem, tanpa jendela terminal)
-
-*(Opsional)* Tambahkan folder `target\release\` (atau salin kedua `.exe` ke folder seperti `C:\Tools\bastify\`) ke **Windows PATH** agar perintah `bastify` bisa dijalankan dari terminal mana saja.
-
----
-
-## Cara Pakai Cepat (Quick Start)
-
-### 1. Inisialisasi Konfigurasi
-```powershell
-bastify init
-```
-Perintah ini otomatis mendeteksi instalasi Spotify di `%APPDATA%\Spotify` dan membuat file konfigurasi di:
-`%APPDATA%\bastify\bastify.toml`
-
-*(Jika sebelumnya kamu sudah memakai Spicetify, cukup jalankan `bastify import-spicetify` untuk menyalin semua Tema, Ekstensi, CustomApps, dan setting lama secara otomatis!)*
-
-### 2. Patch & Jalankan Spotify
-```powershell
-bastify sync
-```
-Perintah ini akan otomatis menutup Spotify (jika sedang jalan), melakukan backup + preprocess paralel, menerapkan tema/ekstensi, lalu membuka Spotify kembali.
-
-### 3. Pasang Smart Launcher (Agar Auto-Aktif Tiap Spotify Update!)
-```powershell
-bastify install-launcher
-```
-Ini akan membuat shortcut **"Spotify (Bastify)"** di **Desktop** dan **Start Menu** dengan ikon asli Spotify.
-- **Pin shortcut ini ke Taskbar** dan gunakan untuk membuka Spotify sehari-hari.
-- Setiap kali Spotify update, cukup klik shortcut tersebut — Bastify akan otomatis melakukan *auto-heal* di balik layar (plus notifikasi Toast Windows) dan langsung membuka Spotify dalam kondisi sudah ter-patch!
+| Shortcut / Tombol | Fungsi |
+| :--- | :--- |
+| **`Ctrl + Shift + R`** | Reload tampilan Spotify setelah `bastify refresh` |
+| **`F8`** | Tampilkan / sembunyikan tombol jendela Windows (`— □ ✕`) |
+| **Ikon Palet (🎨)** di pojok kanan atas | Buka **Bastify Studio** (Warna, Liquid Glass, Ambient, Zen Mode, Dock & Diorama) |
+| **Ikon Pin (📌)** di header *Your Library* | Toggle langsung Sidebar Kiri **Pin ↔ Hide** |
+| **Profil → Reset Default** | Kembali ke tampilan asli (stock) Spotify tanpa uninstall |
 
 ---
 
@@ -77,8 +113,8 @@ Semua aset ditaruh di folder data Bastify (`%APPDATA%\bastify\`):
 | **Custom App** | `%APPDATA%\bastify\CustomApps\<NamaApp>\` (`index.js`, `manifest.json`, `style.css`) | `custom_apps = ["NamaApp"]` |
 
 Setelah mengedit `bastify.toml` atau mengedit CSS tema:
-- Untuk perubahan tema/ekstensi cepat: jalankan `bastify refresh` lalu reload Spotify (`Ctrl+Shift+R`).
-- Untuk perubahan custom apps / flags: jalankan `bastify sync`.
+- Perubahan tema/ekstensi cepat: `bastify refresh` lalu tekan `Ctrl + Shift + R` di Spotify.
+- Perubahan custom apps / flags: `bastify sync`.
 
 ---
 
@@ -91,12 +127,12 @@ prefs_path = ""
 data_dir = ""
 
 [theme]
-current_theme = "MyTheme"
-color_scheme = "Dark"
+current_theme = "BastifyViolet" # Gunakan "marketplace" jika memakai Spicetify Marketplace
+color_scheme = "Violet"
 inject_css = true
 inject_theme_js = true
 replace_colors = true
-overwrite_assets = false
+overwrite_assets = true
 
 [preprocess]
 disable_sentry = true
@@ -106,8 +142,8 @@ expose_apis = true
 remote_css_map = true
 
 [features]
-extensions = ["adblock.js", "shuffle+.js"]
-custom_apps = []
+extensions = []
+custom_apps = ["marketplace"]
 sidebar_config = false
 home_config = false
 experimental_features = false
@@ -121,6 +157,10 @@ extra_cef_flags = []
 [launcher]
 toast_on_heal = true
 css_only_fallback = true
+
+[ui]
+clean_topbar = true
+profile_menu_bastify = true
 ```
 
 ---
@@ -140,14 +180,32 @@ css_only_fallback = true
 | `bastify install-launcher` | Membuat shortcut Desktop & Start Menu berikon Spotify |
 | `bastify doctor` | Mengecek kesehatan hook JS & status injeksi pada Spotify |
 | `bastify devtools on\|off` | Mengaktifkan/mematikan Chrome DevTools di Spotify |
-| `bastify updates block\|allow` | Opsional: memblokir/mengizinkan auto-update di `Spotify.exe` |
+| `bastify updates block\|allow` | Memblokir/mengizinkan auto-update di `Spotify.exe` |
 | `bastify clean-cache [--max-mb N]` | Membersihkan cache lama di `%LOCALAPPDATA%\Spotify\Storage` |
 | `bastify import-spicetify` | Migrasi otomatis tema, ekstensi, custom apps & config dari Spicetify |
 
 ---
 
+## Merilis Versi Baru (Untuk Maintainer)
+
+Workflow otomatis [`.github/workflows/release.yml`](.github/workflows/release.yml) akan mem-build `bastify.exe`, `bastify-launch.exe`, dan paket tema `bastify-windows-x64.zip` ke **GitHub Releases** setiap kali tag `v*` di-push:
+
+```powershell
+git tag v0.1.0
+git push origin v0.1.0
+```
+*(Bisa juga dipicu manual lewat tab **Actions → Release Windows Binary → Run workflow** di GitHub.)*
+
+Jika ingin menerbitkan ke registry **npm** agar bisa dipanggil singkat lewat `npx bastify-spotify`:
+```powershell
+npm login
+npm publish --access public
+```
+
+---
+
 ## Troubleshooting
 
-- **Spotify gagal di-patch saat update besar?** Cek log di `%APPDATA%\bastify\bastify.log` dan jalankan `bastify doctor`. Smart Launcher tetap akan membuka Spotify dalam mode aman (*CSS-only* atau *stock*) agar Spotify tidak pernah macet.
-- **Ingin kembali ke Spotify standar 100%?** Jalankan `bastify restore`.
+- **Spotify gagal di-patch saat update besar?** Cek log di `%APPDATA%\bastify\bastify.log` dan jalankan `bastify doctor`. Smart Launcher tetap akan membuka Spotify dalam mode aman (*CSS-only* atau *stock*).
+- **Ingin kembali ke Spotify standar sementara atau permanen?** Klik **Profil → Reset Default** untuk sementara, atau jalankan `bastify restore` untuk mengembalikan file `.spa` asli sepenuhnya.
 - **Ingin Spotify lebih ringan di laptop RAM kecil?** Ubah `preset = "lite"` dan `disable_gpu = true` di bagian `[performance]` pada `bastify.toml`, lalu buka Spotify lewat shortcut **Spotify (Bastify)**.

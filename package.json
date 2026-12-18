@@ -1,0 +1,43 @@
+{
+  "name": "bastify-spotify",
+  "version": "0.1.0",
+  "description": "Fast Rust patcher, Glass UI redesign, Bastify Studio & Smart Launcher for Spotify Desktop (Spicetify-compatible)",
+  "license": "LGPL-2.1-or-later",
+  "os": [
+    "win32"
+  ],
+  "cpu": [
+    "x64"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "bin": {
+    "bastify": "./bin/bastify.js",
+    "bastify-spotify": "./bin/bastify.js"
+  },
+  "files": [
+    "bin/",
+    "themes/",
+    "install.ps1",
+    "README.md",
+    "LICENSE"
+  ],
+  "keywords": [
+    "spotify",
+    "spicetify",
+    "bastify",
+    "theme",
+    "patcher",
+    "rust",
+    "glass-ui"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Buzzz16/bastify-from-spicetify.git"
+  },
+  "homepage": "https://github.com/Buzzz16/bastify-from-spicetify#readme",
+  "bugs": {
+    "url": "https://github.com/Buzzz16/bastify-from-spicetify/issues"
+  }
+}
